@@ -82,7 +82,7 @@ try:
         s = d.createInstance('com.sun.star.drawing.RectangleShape'); page.add(s); s.Size = Size(3000, 3000); layer and d.LayerManager.attachShapeToLayer(s, layer); return s
     for prog in ('draw', 'impress'):
         d = o.new(prog, 40); P = d.DrawPages; m = d.LayerManager; y = m.insertNewByIndex(m.Count); y.Name = 'Secret'; y.IsVisible = True; H = lambda pages='', hidden=False: o.call('OnHiddenLayers', d, pages, hidden)
-        box(d, P.getByIndex(1), y); ok(f'{prog} layer visible: no warning', H() == '', H()); y.IsVisible = False
+        box(d, P.getByIndex(1), y); ok(f'{prog} layer visible: no warning', H() == '', H()); y.IsVisible = False; z = m.insertNewByIndex(m.Count); z.Name = 'SECRET'; z.IsVisible = True; box(d, P.getByIndex(3), z)   # only the upper case differs
         ok(f'{prog} on the page', H() == '2' and H('1,3-') == '', H()); [box(d, P.getByIndex(i), y) for i in (4, 5, 6)]; ok(f'{prog} neighbours become a range', H() == '2, 5 to 7' and H('5,7') == '5, 7', (H(), H('5,7')))
         c = d.createInstance('com.sun.star.drawing.GroupShape'); P.getByIndex(8).add(c); a = d.createInstance('com.sun.star.drawing.RectangleShape'); b = d.createInstance('com.sun.star.drawing.RectangleShape'); c.add(a); c.add(b); m.attachShapeToLayer(b, y); m.attachShapeToLayer(c, m.getByIndex(0)); b.LayerName = 'Secret'
         ok(f'{prog} inside a group', H('9') == '9', (H('9'), c.LayerName, b.LayerName)); s = box(d, P.getByIndex(10), y); s.Visible = False; ok(f'{prog} invisible itself: no warning', H('11') == '', H('11'))

@@ -2,7 +2,7 @@
 Option Explicit
 
 Private Const MAX_SIDE = 16000
-Private remark As String, done As String
+Private remark As String, done As String, waiting As Variant, reached As Long
 
 ' doc: an Impress or Draw document. format: png, jpg, svg. range: "" for all pages, or "1-3, 5, 8-".
 ' size: pixels across, or dots per inch if byDpi. naming: "number" or "name". replace: files that may be overwritten, one name per line.
@@ -11,7 +11,7 @@ Function ExportPages(doc As Object, folder As String, stem As String, kind As St
 	Dim out As String, plan As Variant, i As Long, n As Long, note As String, files As Object, dir As String
 	plan = MakePlan(doc, stem, kind, pages, naming, hidden)
 	If plan(0)(0) = "error" Then ExportPages = Join(plan(0), Chr(9)) : Exit Function
-	done = "" : dir = WithSlash(folder)
+	done = "" : reached = 0 : waiting = plan : dir = WithSlash(folder)
 	files = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
 	If Not IsFolder(files, dir) Then ExportPages = "error" & Chr(9) & "This folder does not exist: " & ConvertFromURL(dir) : Exit Function
 	n = UBound(plan)
@@ -21,11 +21,11 @@ Function ExportPages(doc As Object, folder As String, stem As String, kind As St
 		ElseIf plan(i)(0) = "left" Then
 			note = plan(i)(2)
 		Else
-			note = OnePage(doc, plan(i)(3), files, dir, plan(i)(2), kind, wide, byDpi, glass, InStr(Chr(10) & allowed & Chr(10), Chr(10) & plan(i)(2) & Chr(10)) > 0)
+			note = OnePage(doc, plan(i)(3), files, dir, plan(i)(2), kind, wide, byDpi, glass, InStr(1, Chr(10) & allowed & Chr(10), Chr(10) & plan(i)(2) & Chr(10), 0) > 0)
 		End If
 		If Len(out) > 0 Then out = out & Chr(10)
 		If note = "" Then out = out & "saved" & Chr(9) & plan(i)(1) & Chr(9) & plan(i)(2) & IIf(remark = "", "", Chr(9) & remark) Else out = out & "left" & Chr(9) & plan(i)(1) & Chr(9) & note
-		done = out
+		done = out : reached = i + 1
 		Progress i + 1, n + 1
 	Next i
 	ExportPages = out
@@ -33,7 +33,12 @@ End Function
 
 ' The report as far as it got, for the case that something unexpected ends the export.
 Function SoFar() As String
+	Dim i As Long
 	SoFar = done
+	If Not IsArray(waiting) Then Exit Function
+	For i = reached To UBound(waiting)
+		SoFar = SoFar & IIf(SoFar = "", "", Chr(10)) & "left" & Chr(9) & waiting(i)(1) & Chr(9) & "not reached, because of the error"
+	Next i
 End Function
 
 ' Names of the files this export would write and that are there already, one per line.
@@ -358,7 +363,7 @@ Private Function AnyOn(shapes As Object, names As String) As Boolean
 	AnyOn = False
 	For i = 0 To shapes.Count - 1
 		s = shapes.getByIndex(i)
-		If InStr(names, Chr(10) & s.LayerName & Chr(10)) > 0 Then
+		If InStr(1, names, Chr(10) & s.LayerName & Chr(10), 0) > 0 Then
 			If s.Visible Then AnyOn = True : Exit Function
 		End If
 		If s.supportsService("com.sun.star.drawing.GroupShape") Then

@@ -11,11 +11,13 @@ LibreOffice's own export writes one page at a time. With this extension you choo
 - **It asks before it replaces a file.** "No" is the preset.
 - **It says what it did:** how many pictures were saved, and which pages were left out and why, for example hidden slides.
 
-It works on your computer only and sends nothing anywhere.
+It works with everything Impress and Draw can open, so also with PowerPoint files, and with a PDF opened in Draw. It works on your computer only and sends nothing anywhere.
 
 ## Install
 
 Download the `.oxt` file from the [releases](https://github.com/agentoprimus/pages-to-pictures/releases), double-click it and restart LibreOffice.
+
+Needs LibreOffice 7.3 or later. Tested with 7.3, 7.4, 24.2, 26.2 and 26.8 on Linux; not yet on Windows and macOS.
 
 ## Good to know
 

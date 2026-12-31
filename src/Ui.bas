@@ -7,8 +7,8 @@ Global ptpKind As Long, ptpSize As String, ptpUnit As Long, ptpGlass As Long, pt
 
 Sub Main()
 	Dim result As String, folder As String, word As String, problem As String
-	running = False
 	If Not IsNull(box) Then Exit Sub ' the window is open already
+	running = False
 	doc = StarDesktop.CurrentComponent
 	If IsNull(doc) Then Exit Sub
 	If Not (HasUnoInterfaces(doc, "com.sun.star.drawing.XDrawPagesSupplier") And (doc.supportsService("com.sun.star.presentation.PresentationDocument") Or doc.supportsService("com.sun.star.drawing.DrawingDocument"))) Then
