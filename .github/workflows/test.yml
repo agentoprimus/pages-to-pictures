@@ -13,4 +13,5 @@ jobs:
       - run: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libreoffice-impress libreoffice-draw python3-uno python3-pil fonts-dejavu-core locales >/dev/null
       - uses: actions/checkout@v4
       - run: python3 build.py
-      - run: soffice --version && LC_ALL=C.UTF-8 /usr/bin/python3 test/core.py dist/*.oxt
+      - run: useradd -m tester && chmod -R a+rX . && cp -r . /home/tester/x && chown -R tester /home/tester/x
+      - run: soffice --version && su tester -c 'cd ~/x && LC_ALL=C.UTF-8 /usr/bin/python3 test/core.py dist/*.oxt'
