@@ -11,7 +11,8 @@ CASES += [('the old file cannot be deleted', fixed, [N], '-e trace=unlink,unlink
 CASES += [(f'killed right after rename {w}', fixed, ALL, f'-e trace=rename,renameat,renameat2 -e inject=rename,renameat,renameat2:signal=KILL:when={w}') for w in ('1', '2')]
 for k, (what, oxt, watch, how) in enumerate(CASES):
     T = f'{base}/t{k}'; os.mkdir(T); w = f'{base}/bin{k}'; os.mkdir(w)
-    open(w + '/soffice', 'w').write(f'#!/bin/sh\nexec strace -f -o {base}/trace{k} {" ".join(f'-P "{T}/{f}"' for f in watch)} {how} soffice "$@"\n'); os.chmod(w + '/soffice', 0o755)
+    paths = ' '.join('-P "%s/%s"' % (T, f) for f in watch)
+    open(w + '/soffice', 'w').write(f'#!/bin/sh\nexec strace -f -o {base}/trace{k} {paths} {how} soffice "$@"\n'); os.chmod(w + '/soffice', 0o755)
     open(w + '/unopkg', 'w').write('#!/bin/sh\nexec unopkg "$@"\n'); os.chmod(w + '/unopkg', 0o755)
     lo.SO = w + '/soffice'; o = lo.Office(oxt, port=2918, keep=base)
     try:

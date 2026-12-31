@@ -39,7 +39,12 @@ class Gui(lo.Office):
 def color(i): return (i * 6 << 16) | (255 - i * 6 << 8)
 def start(d):
     disp = o.sm.createInstanceWithContext('com.sun.star.frame.DispatchHelper', o.ctx); fr = d.CurrentController.Frame; fr.activate()
-    key('alt+f', d=1); sh('xdotool', 'mousemove', '100', '415', 'click', '1'); return until(lambda: has('as pictures'), 8)
+    for y in list(ROW) + [415, 432, 398, 448, 382, 464, 366, 480]:   # the line of the menu depends on version and font
+        key('alt+f', d=1); sh('xdotool', 'mousemove', '100', str(y), 'click', '1')
+        if until(lambda: has('as pictures'), 3): ROW[:] = [y]; return True
+        key('Escape', 'Escape', d=.6)
+    return False
+ROW = []
 def fresh(): return tempfile.mkdtemp(prefix='o', dir=o.dir)
 def right(T, names):   # does every picture show the page it is named after?
     r = []
