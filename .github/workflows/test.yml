@@ -1,0 +1,16 @@
+name: test
+on: [push, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix: {image: ['ubuntu:22.04', 'debian:12', 'ubuntu:24.04', 'debian:13']}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - run: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libreoffice-impress libreoffice-draw python3-uno python3-pil fonts-dejavu-core locales >/dev/null
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - run: soffice --version && LC_ALL=C.UTF-8 /usr/bin/python3 test/core.py dist/*.oxt
