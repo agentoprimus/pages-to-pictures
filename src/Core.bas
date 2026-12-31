@@ -13,11 +13,11 @@ Function ExportPages(doc As Object, folder As String, stem As String, kind As St
 	If plan(0)(0) = "error" Then ExportPages = Join(plan(0), Chr(9)) : Exit Function
 	done = "" : reached = 0 : waiting = plan : dir = WithSlash(folder)
 	files = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
-	If Not IsFolder(files, dir) Then ExportPages = "error" & Chr(9) & "This folder does not exist: " & ConvertFromURL(dir) : Exit Function
+	If Not IsFolder(files, dir) Then ExportPages = "error" & Chr(9) & T("nofolder", ConvertFromURL(dir)) : Exit Function
 	n = UBound(plan)
 	For i = 0 To n
 		If StopAsked() Then
-			note = "not saved, you pressed Stop"
+			note = T("r_stop")
 		ElseIf plan(i)(0) = "left" Then
 			note = plan(i)(2)
 		Else
@@ -37,7 +37,7 @@ Function SoFar() As String
 	SoFar = done
 	If Not IsArray(waiting) Then Exit Function
 	For i = reached To UBound(waiting)
-		SoFar = SoFar & IIf(SoFar = "", "", Chr(10)) & "left" & Chr(9) & waiting(i)(1) & Chr(9) & "not reached, because of the error"
+		SoFar = SoFar & IIf(SoFar = "", "", Chr(10)) & "left" & Chr(9) & waiting(i)(1) & Chr(9) & T("r_error")
 	Next i
 End Function
 
@@ -70,7 +70,7 @@ Function MakePlan(doc As Object, stem As String, kind As String, pages As String
 		k = wanted(i)
 		page = doc.DrawPages.getByIndex(k - 1)
 		If Not hidden And IsHidden(page) Then
-			plan(i) = Array("left", CStr(k), "hidden slide")
+			plan(i) = Array("left", CStr(k), T("r_hidden"))
 		Else
 			root = ""
 			If naming = "name" Then root = SafeName(page.Name)
@@ -101,14 +101,14 @@ Function ParseRange(pages As String, count As Long) As Variant
 				a = p : b = p
 			Else
 				a = Trim(Left(p, at - 1)) : b = Trim(Mid(p, at + 1))
-				If a = "" And b = "" Then ParseRange = "I don't understand """ & Trim(parts(i)) & """. Write pages like this: 1-3, 5, 8-" : Exit Function
+				If a = "" And b = "" Then ParseRange = T("dont", Trim(parts(i))) : Exit Function
 				If a = "" Then a = "1"
 				If b = "" Then b = CStr(count)
 			End If
-			If Not Digits(a) Or Not Digits(b) Then ParseRange = "I don't understand """ & Trim(parts(i)) & """. Write pages like this: 1-3, 5, 8-" : Exit Function
+			If Not Digits(a) Or Not Digits(b) Then ParseRange = T("dont", Trim(parts(i))) : Exit Function
 			x = CLng(a) : y = CLng(b)
-			If x < 1 Or y < 1 Or x > count Or y > count Then ParseRange = "There is no page " & IIf(x < 1 Or x > count, x, y) & ". This document has " & count & IIf(count = 1, " page.", " pages.") : Exit Function
-			If x > y Then ParseRange = """" & Trim(parts(i)) & """ runs backwards. Write the smaller number first." : Exit Function
+			If x < 1 Or y < 1 Or x > count Or y > count Then ParseRange = T("nopage", IIf(x < 1 Or x > count, x, y), count) : Exit Function
+			If x > y Then ParseRange = T("backwards", Trim(parts(i))) : Exit Function
 			For k = x To y
 				If InStr(seen, "," & k & ",") = 0 Then
 					n = n + 1 : ReDim Preserve list(n) : list(n) = k : seen = seen & k & ","
@@ -116,7 +116,7 @@ Function ParseRange(pages As String, count As Long) As Variant
 			Next k
 		End If
 	Next i
-	If n < 0 Then ParseRange = "No pages are given." Else ParseRange = list
+	If n < 0 Then ParseRange = T("nopages") Else ParseRange = list
 End Function
 
 Private Function Digits(s As String) As Boolean
@@ -133,9 +133,9 @@ Private Function OnePage(doc As Object, page As Object, files As Object, dir As 
 	remark = ""
 	On Error GoTo Failed
 	target = dir & Encoded(title)
-	If Not StillThere(doc, page) Then OnePage = "the page was deleted, or the document closed, before it was saved" : Exit Function
-	If files.exists(target) And Not mayReplace Then OnePage = "a file with this name is there already: " & title : Exit Function
-	If files.isFolder(target) Then OnePage = "a folder has this name: " & title : Exit Function
+	If Not StillThere(doc, page) Then OnePage = T("r_gone") : Exit Function
+	If files.exists(target) And Not mayReplace Then OnePage = T("r_exists", title) : Exit Function
+	If files.isFolder(target) Then OnePage = T("r_folder", title) : Exit Function
 	w = page.Width : h = page.Height ' in 1/100 mm
 	If byDpi Then pw = CLng(w / 2540 * wide) Else pw = wide
 	If pw < 1 Then pw = 1
@@ -157,14 +157,14 @@ Private Function OnePage(doc As Object, page As Object, files As Object, dir As 
 		fd(3).Name = "Compression" : fd(3).Value = CLng(6)
 		args(2).Name = "FilterData" : args(2).Value = fd()
 	End If
-	If Not filter.filter(args()) Then OnePage = "LibreOffice could not write the picture. Is the disk full, or is writing not allowed in this folder?" : GoTo Clean
-	If Not files.exists(part) Then OnePage = "LibreOffice wrote no picture" : Exit Function
-	If files.getSize(part) = 0 Then OnePage = "LibreOffice wrote an empty picture (is the disk full?)" : GoTo Clean
+	If Not filter.filter(args()) Then OnePage = T("r_write") : GoTo Clean
+	If Not files.exists(part) Then OnePage = T("r_none") : Exit Function
+	If files.getSize(part) = 0 Then OnePage = T("r_empty") : GoTo Clean
 	If kind <> "svg" Then
 		got = PictureSize(part)
-		If got(0) <> pw Or got(1) <> ph Then OnePage = "the picture came out in the wrong size (" & got(0) & " x " & got(1) & " instead of " & pw & " x " & ph & ")" : GoTo Clean
+		If got(0) <> pw Or got(1) <> ph Then OnePage = T("r_size", got(0), got(1), pw, ph) : GoTo Clean
 	End If
-	If files.exists(target) And Not mayReplace Then OnePage = "a file with this name has appeared meanwhile: " & title : GoTo Clean
+	If files.exists(target) And Not mayReplace Then OnePage = T("r_appeared", title) : GoTo Clean
 	If files.exists(target) Then ' LibreOffice's move deletes a file that is in the way first, so the old one steps aside until the new one is in place
 		old = OldName(files, dir, title)
 		files.move(target, dir & Encoded(old))
@@ -172,14 +172,14 @@ Private Function OnePage(doc As Object, page As Object, files As Object, dir As 
 		files.move(part, target)
 		aside = False
 		gone = IsGone(files, dir & Encoded(old))
-		If Not gone Then remark = "the old file could not be deleted and is now called " & old
+		If Not gone Then remark = T("r_old", old)
 	Else
 		files.move(part, target)
 	End If
 	OnePage = ""
 	Exit Function
 Failed:
-	OnePage = "it failed: " & Reason(Error$)
+	OnePage = T("r_failed", Reason(Error$))
 	Resume Clean
 Clean:
 	On Error Resume Next
@@ -191,7 +191,7 @@ Clean:
 			back = files.exists(target)
 		End If
 		If Not back Then ' the old file is not back in its place: keep everything and say where it is
-			OnePage = OnePage & ". Your old file is now called " & old & ", the new picture " & Mid(ConvertFromURL(part), Len(ConvertFromURL(dir)) + 1)
+			OnePage = OnePage & ". " & T("r_aside", old, Mid(ConvertFromURL(part), Len(ConvertFromURL(dir)) + 1))
 			Exit Function
 		End If
 	End If
@@ -308,8 +308,8 @@ End Function
 ' "" or why a picture of this size is not possible. LibreOffice shrinks transparent ones above 2^24 pixels without a word.
 Function TooLarge(w As Long, h As Long, glass As Boolean) As String
 	TooLarge = ""
-	If w > MAX_SIDE Or h > MAX_SIDE Then TooLarge = "the picture would be too large: " & w & " x " & h & " pixels, at most " & MAX_SIDE & " are possible" : Exit Function
-	If glass And CDbl(w) * h > 16777216 Then TooLarge = "too large for a transparent background: " & w & " x " & h & " pixels are more than 16.7 million. Choose a smaller size, or white"
+	If w > MAX_SIDE Or h > MAX_SIDE Then TooLarge = T("r_large", w, h, MAX_SIDE) : Exit Function
+	If glass And CDbl(w) * h > 16777216 Then TooLarge = T("r_glass", w, h)
 End Function
 
 Private Function Marks(s As String) As Boolean
@@ -321,7 +321,7 @@ Private Function Marks(s As String) As Boolean
 	Next i
 End Function
 
-' Numbers of the pages asked for that carry something on a hidden layer, as "2, 5 to 9". LibreOffice puts it into the picture although the screen doesn't show it.
+' Numbers of the pages asked for that carry something on a hidden layer, as "2, 5–9". LibreOffice puts it into the picture although the screen doesn't show it.
 Function OnHiddenLayers(doc As Object, pages As String, hidden As Boolean) As String
 	Dim names As String, m As Object, i As Long, plan As Variant, out As String, k As Long, from As Long, till As Long, parts As Long, hit As Boolean
 	OnHiddenLayers = "" : names = Chr(10) : m = doc.LayerManager
@@ -337,7 +337,7 @@ Function OnHiddenLayers(doc As Object, pages As String, hidden As Boolean) As St
 		End If
 		If from > 0 And (Not hit Or k <> till + 1) Then
 			parts = parts + 1
-			If parts <= 12 Then out = out & IIf(out = "", "", ", ") & IIf(from = till, from, from & " to " & till)
+			If parts <= 12 Then out = out & IIf(out = "", "", ", ") & IIf(from = till, from, from & Chr(8211) & till)
 			from = 0
 		End If
 		If hit Then
@@ -345,7 +345,7 @@ Function OnHiddenLayers(doc As Object, pages As String, hidden As Boolean) As St
 			till = k
 		End If
 	Next i
-	If parts > 12 Then out = out & " and others"
+	If parts > 12 Then out = out & ", " & Chr(8230)
 	OnHiddenLayers = out
 End Function
 

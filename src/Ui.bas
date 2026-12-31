@@ -12,9 +12,9 @@ Sub Main()
 	doc = StarDesktop.CurrentComponent
 	If IsNull(doc) Then Exit Sub
 	If Not (HasUnoInterfaces(doc, "com.sun.star.drawing.XDrawPagesSupplier") And (doc.supportsService("com.sun.star.presentation.PresentationDocument") Or doc.supportsService("com.sun.star.drawing.DrawingDocument"))) Then
-		MsgBox "This works with presentations and drawings.", 48, "Pages to Pictures" : Exit Sub
+		MsgBox T("wrongdoc"), 48, "Pages to Pictures" : Exit Sub
 	End If
-	word = IIf(doc.supportsService("com.sun.star.presentation.PresentationDocument"), "slide", "page")
+	word = IIf(doc.supportsService("com.sun.star.presentation.PresentationDocument"), "s", "p")
 	On Error GoTo Failed
 	DialogLibraries.loadLibrary("PagesToPictures")
 	box = CreateUnoDialog(DialogLibraries.PagesToPictures.Window)
@@ -44,23 +44,26 @@ Clean:
 	If Not IsNull(box) Then box.dispose()
 	bar = Nothing : box = Nothing : doc = Nothing
 	If running Then result = SoFar() Else result = ""
-	MsgBox "Something went wrong, sorry: " & problem & IIf(result = "", "", Chr(10) & Chr(10) & "The next window shows what was done until then."), 16, "Pages to Pictures"
+	MsgBox T("sorry", problem) & IIf(result = "", "", Chr(10) & Chr(10) & T("next")), 16, "Pages to Pictures"
 	If result <> "" Then ShowResult(result, folder, word)
 End Sub
 
 Private Sub Prepare()
-	Dim path As String, slides As Boolean, page As Object
+	Dim slides As Boolean, page As Object, k As String, w As Variant
 	slides = doc.supportsService("com.sun.star.presentation.PresentationDocument")
 	box.getControl("Stem").Text = SafeName(PlainTitle())
 	box.getControl("Folder").Text = StartFolder()
-	If slides Then
-		box.Title = "Save slides as pictures" : box.getControl("All").Label = "~All " & doc.DrawPages.Count & " slides"
-		box.getControl("ByName").Label = "Slide na~mes" : box.getControl("L3").Text = "Slides"
-	Else
-		box.Title = "Save pages as pictures" : box.getControl("All").Label = "~All " & doc.DrawPages.Count & " pages"
-		box.getControl("Hidden").setVisible(False)
-	End If
-	If doc.DrawPages.Count = 1 Then box.getControl("All").Label = IIf(slides, "The slide", "The page")
+	k = IIf(slides, "_s", "_p")
+	box.Title = T("win" & k) : box.getControl("L3").Text = T(IIf(slides, "slides", "pages"))
+	box.getControl("All").Label = T("all" & k, doc.DrawPages.Count) : box.getControl("ByName").Label = T("names" & k)
+	For Each w In Array("L1,folder", "L2,file", "L5,format", "L6,background", "L7,size", "L8,names")
+		box.getControl(Split(w, ",")(0)).Text = T(Split(w, ",")(1))
+	Next w
+	For Each w In Array("Browse,browse", "Some,only", "Hidden,hidden", "White,white", "Glass,glass", "ByNumber,numbers", "Ok,save", "Cancel,cancel")
+		box.getControl(Split(w, ",")(0)).Label = T(Split(w, ",")(1))
+	Next w
+	box.getControl("Unit").removeItems(0, 2) : box.getControl("Unit").addItem(T("px"), 0) : box.getControl("Unit").addItem(T("dpi"), 1)
+	If Not slides Then box.getControl("Hidden").setVisible(False)
 	page = doc.DrawPages.getByIndex(0)
 	If ptpChosen Then
 		box.getControl(Array("Png", "Jpg", "Svg")(ptpKind)).State = True
@@ -90,20 +93,20 @@ Sub Changed(Optional ev As Object)
 	box.getControl("White").setEnable(box.getControl("Png").State) : box.getControl("Glass").setEnable(box.getControl("Png").State)
 	box.getControl("Size").setEnable(Not box.getControl("Svg").State) : box.getControl("Unit").setEnable(Not box.getControl("Svg").State)
 	If box.getControl("Svg").State Then
-		s = "An SVG can be shown in any size."
+		s = T("anysize")
 	Else
 		page = doc.DrawPages.getByIndex(0) : n = SizeGiven()
 		If n > 0 Then
 			w = IIf(box.getControl("Unit").SelectedItemPos = 1, page.Width / 2540 * n, n) : h = w * page.Height / page.Width
 			s = TooLarge(w, h, box.getControl("Png").State And box.getControl("Glass").State)
-			If s <> "" Then s = UCase(Left(s, 1)) & Mid(s, 2) & "." Else s = "Each picture: " & w & " x " & h & " pixels."
+			If s <> "" Then s = UCase(Left(s, 1)) & Mid(s, 2) & "." Else s = T("each", w, h)
 		End If
 	End If
 	box.getControl("Info").Text = s
 	plan = MakePlan(doc, StemGiven(), KindGiven(), PagesGiven(), IIf(box.getControl("ByName").State, "name", "number"), box.getControl("Hidden").State = 1)
 	s = ""
 	For i = 0 To UBound(plan)
-		If plan(i)(0) = "save" Then s = "First file: " & plan(i)(2) : Exit For
+		If plan(i)(0) = "save" Then s = T("first", plan(i)(2)) : Exit For
 		If plan(i)(0) = "error" And PagesGiven() <> "" Then s = plan(i)(1)
 	Next i
 	box.getControl("Example").Text = s
@@ -117,7 +120,7 @@ Private Function PagesGiven() As String
 End Function
 Private Function StemGiven() As String
 	StemGiven = SafeName(box.getControl("Stem").Text)
-	If StemGiven = "" Then StemGiven = "Page"
+	If StemGiven = "" Then StemGiven = T("word")
 End Function
 Private Function SizeGiven() As Long
 	Dim s As String, i As Long
@@ -144,29 +147,29 @@ Private Function Run(folder As String) As String
 	Dim kind As String, pages As String, naming As String, stem As String, there As String, there2 As String, word As String, list As Variant, n As Long, q As String, i As Long, size As Long, problem As Variant
 	kind = KindGiven() : pages = PagesGiven() : stem = StemGiven()
 	If box.getControl("Some").State Then
-		If pages = "" Then Run = "error" & Chr(9) & "Which pages? Write them like this: 1-3, 5, 8-" : Exit Function
+		If pages = "" Then Run = "error" & Chr(9) & T("whichpages") : Exit Function
 	End If
 	problem = ParseRange(pages, doc.DrawPages.Count)
 	If VarType(problem) = 8 Then Run = "error" & Chr(9) & problem : Exit Function
-	If Trim(folder) = "" Then Run = "error" & Chr(9) & "Please choose a folder." : Exit Function
+	If Trim(folder) = "" Then Run = "error" & Chr(9) & T("needfolder") : Exit Function
 	naming = IIf(box.getControl("ByName").State, "name", "number")
 	size = SizeGiven()
-	If size < 1 And kind <> "svg" Then Run = "error" & Chr(9) & "Please write the size as a whole number, for example 1920." : Exit Function
+	If size < 1 And kind <> "svg" Then Run = "error" & Chr(9) & T("needsize") : Exit Function
 	there = Existing(doc, folder, stem, kind, pages, naming, box.getControl("Hidden").State = 1)
 	If there <> "" Then
 		list = Split(there, Chr(10)) : n = UBound(list) + 1
 		For i = 0 To IIf(n > 5, 4, n - 1) : q = q & Chr(10) & "    " & list(i) : Next i
-		If n > 5 Then q = q & Chr(10) & "    and " & (n - 5) & " more"
-		If MsgBox(IIf(n = 1, "This file is there already:", "These " & n & " files are there already:") & Chr(10) & q & Chr(10) & Chr(10) & IIf(n = 1, "Replace it?", "Replace them?"), 4 + 32 + 256, "Pages to Pictures") <> 6 Then Exit Function
+		If n > 5 Then q = q & Chr(10) & "    " & T("more", n - 5)
+		If MsgBox(IIf(n = 1, T("there1"), T("theren", n)) & Chr(10) & q & Chr(10) & Chr(10) & T("replace"), 4 + 32 + 256, "Pages to Pictures") <> 6 Then Exit Function
 	End If
 	there2 = OnHiddenLayers(doc, pages, box.getControl("Hidden").State = 1)
 	If there2 <> "" Then
-		word = IIf(doc.supportsService("com.sun.star.presentation.PresentationDocument"), "slide", "page")
-		If MsgBox("There is something on a hidden layer. You don't see it on the screen, but the pictures will show it." & Chr(10) & Chr(10) & "This concerns " & word & " " & there2 & "." & Chr(10) & Chr(10) & "Save anyway?", 4 + 48 + 256, "Pages to Pictures") <> 6 Then Exit Function
+		word = IIf(doc.supportsService("com.sun.star.presentation.PresentationDocument"), "s", "p")
+		If MsgBox(T("layer") & Chr(10) & Chr(10) & T(word & IIf(IsNumeric(there2), "1", "n"), there2) & Chr(10) & Chr(10) & T("anyway"), 4 + 48 + 256, "Pages to Pictures") <> 6 Then Exit Function
 	End If
 	stopNow = False
 	running = True
-	bar = CreateUnoDialog(DialogLibraries.PagesToPictures.Working) : bar.setVisible(True)
+	bar = CreateUnoDialog(DialogLibraries.PagesToPictures.Working) : bar.Title = T("working") : bar.getControl("Stop").Label = T("stop") : bar.setVisible(True)
 	Run = ExportPages(doc, folder, stem, kind, pages, size, box.getControl("Unit").SelectedItemPos = 1, box.getControl("Glass").State, naming, box.getControl("Hidden").State = 1, there)
 	bar.setVisible(False) : bar.dispose() : bar = Nothing
 End Function
@@ -184,19 +187,19 @@ End Function
 Sub Progress(done As Long, total As Long)
 	If IsNull(bar) Then Exit Sub
 	bar.getControl("Bar").Value = CLng(done / total * 100)
-	bar.getControl("Text").Text = done & " of " & total
+	bar.getControl("Text").Text = T("of", done, total)
 	Wait 1 ' lets the window draw itself and take a click on Stop
 End Sub
 
 Private Sub ShowResult(result As String, folder As String, word As String)
-	Dim list As Variant, i As Long, f As Variant, saved As Long, left_ As String, n As Long, w As Object, t As String, names As String, from As String, till As String, why As String, same As Boolean
+	Dim list As Variant, i As Long, f As Variant, saved As Long, left_ As String, n As Long, w As Object, head As String, names As String, from As String, till As String, why As String, same As Boolean
 	list = Split(result & Chr(10) & "end", Chr(10))
 	For i = 0 To UBound(list)
 		f = Split(list(i), Chr(9))
 		If from <> "" Then ' neighbours with the same reason become one line
 			If f(0) = "left" Then same = (f(2) = why) Else same = False
 			If Not same Then
-				left_ = left_ & IIf(left_ = "", "", Chr(10)) & UCase(Left(word, 1)) & Mid(word, 2) & IIf(from = till, " " & from, "s " & from & " to " & till) & ": " & why
+				left_ = left_ & IIf(left_ = "", "", Chr(10)) & T(word & IIf(from = till, "1", "n"), IIf(from = till, from, from & Chr(8211) & till)) & ": " & why
 				from = ""
 			End If
 		End If
@@ -207,10 +210,11 @@ Private Sub ShowResult(result As String, folder As String, word As String)
 			If from = "" Then from = f(1)
 		End If
 	Next i
-	t = IIf(saved = 1, "1 picture saved", saved & " pictures saved") & IIf(n = 0, ":", ", " & n & " " & word & IIf(n = 1, "", "s") & " left out:")
+	head = IIf(n = 0, T("res_ok", saved), T("res_left", saved, n))
 	w = CreateUnoDialog(DialogLibraries.PagesToPictures.Result)
-	w.getControl("Text").Text = t : w.getControl("Where").Text = folder
-	w.getControl("Left").Text = left_ & IIf(n = 0, "", IIf(saved = 0, "", Chr(10) & Chr(10) & "Saved:" & Chr(10))) & Mid(names, 2)
+	w.getControl("Open").Label = T("open") : w.getControl("Close").Label = T("close")
+	w.getControl("Text").Text = head : w.getControl("Where").Text = folder
+	w.getControl("Left").Text = left_ & IIf(n = 0, "", IIf(saved = 0, "", Chr(10) & Chr(10) & T("saved") & Chr(10))) & Mid(names, 2)
 	If w.execute() = 1 Then CreateUnoService("com.sun.star.system.SystemShellExecute").execute(ConvertToURL(folder), "", 0)
 	w.dispose()
 End Sub

@@ -10,13 +10,14 @@ jobs:
     container: ${{ matrix.image }}
     timeout-minutes: 15
     steps:
-      - run: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libreoffice-impress libreoffice-draw python3-uno python3-pil fonts-dejavu-core locales strace libreoffice-gtk3 xvfb openbox xdotool imagemagick procps >/dev/null
+      - run: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libreoffice-impress libreoffice-draw python3-uno python3-pil fonts-dejavu-core locales strace libreoffice-gtk3 libreoffice-l10n-de libreoffice-l10n-fr libreoffice-l10n-es libreoffice-l10n-it libreoffice-l10n-pt-br libreoffice-l10n-nl xvfb openbox xdotool imagemagick procps >/dev/null
       - uses: actions/checkout@v4
       - run: python3 build.py
       - run: useradd -m tester && chmod -R a+rX . && cp -r . /home/tester/x && chown -R tester /home/tester/x
       - run: soffice --version && su tester -c 'cd ~/x && LC_ALL=C.UTF-8 /usr/bin/python3 test/core.py dist/*.oxt'
       - run: su tester -c 'cd ~/x && LC_ALL=C.UTF-8 /usr/bin/python3 test/replace.py dist/*.oxt'
       - run: su tester -c 'cd ~/x && mkdir -p shots && LC_ALL=C.UTF-8 timeout 300 /usr/bin/python3 test/window.py dist/*.oxt shots'
+      - run: su tester -c 'cd ~/x && LC_ALL=C.UTF-8 timeout 400 /usr/bin/python3 test/languages.py dist/*.oxt shots'
       - if: always()
         run: mkdir -p shots && cp /home/tester/x/shots/*.png shots/ || true
       - if: always()

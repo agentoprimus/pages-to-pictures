@@ -9,6 +9,7 @@ LibreOffice's own export writes one page at a time. With this extension you choo
 - **Exact size:** pixels across, or dpi.
 - **File names** from the page number or the page name.
 - **It asks before it replaces a file.** "No" is the preset.
+- **In your language:** English, German, French, Spanish, Italian, Brazilian Portuguese and Dutch, following LibreOffice's own setting. Other languages see English.
 - **It says what it did:** how many pictures were saved, and which pages were left out and why, for example hidden slides.
 
 It works with everything Impress and Draw can open, so also with PowerPoint files, and with a PDF opened in Draw. It works on your computer only and sends nothing anywhere.
@@ -31,9 +32,13 @@ Needs LibreOffice 7.3 or later. Tested with 7.3, 7.4, 24.2, 26.2 and 26.8 on Lin
 
 ## Tests
 
-`test/replace.py` makes the system refuse to rename files while a picture is replaced; `test/window.py` operates the real window while slides are added, deleted and the document is closed (both Linux only).
+`test/replace.py` makes the system refuse to rename files while a picture is replaced; `test/window.py` operates the real window while slides are added, deleted and the document is closed (both Linux only). `test/languages.py` exports through the window in all seven languages (Linux, needs LibreOffice's language packs).
 
 `python3 build.py`, then `python3 test/core.py dist/*.oxt` (needs LibreOffice with Python-UNO, and Pillow). The test looks at the pictures themselves: right page, background, size, names, files that were there before.
+
+## Translations
+
+All texts are in `src/texts.json`. They were written by an AI and not yet checked by native speakers; corrections are welcome as an issue.
 
 ## Who made this
 

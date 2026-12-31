@@ -1,0 +1,686 @@
+{
+ "menu_s": {
+  "en": "Save Slides as Pictures...",
+  "de": "Folien als Bilder speichern…",
+  "fr": "Enregistrer les diapos en images...",
+  "es": "Guardar diapositivas como imágenes...",
+  "it": "Salva diapositive come immagini...",
+  "pt": "Salvar slides como imagens...",
+  "nl": "Dia's opslaan als afbeeldingen..."
+ },
+ "menu_p": {
+  "en": "Save Pages as Pictures...",
+  "de": "Seiten als Bilder speichern…",
+  "fr": "Enregistrer les pages en images...",
+  "es": "Guardar páginas como imágenes...",
+  "it": "Salva pagine come immagini...",
+  "pt": "Salvar páginas como imagens...",
+  "nl": "Pagina's opslaan als afbeeldingen..."
+ },
+ "win_s": {
+  "en": "Save slides as pictures",
+  "de": "Folien als Bilder speichern",
+  "fr": "Enregistrer les diapos en images",
+  "es": "Guardar diapositivas como imágenes",
+  "it": "Salva diapositive come immagini",
+  "pt": "Salvar slides como imagens",
+  "nl": "Dia's opslaan als afbeeldingen"
+ },
+ "win_p": {
+  "en": "Save pages as pictures",
+  "de": "Seiten als Bilder speichern",
+  "fr": "Enregistrer les pages en images",
+  "es": "Guardar páginas como imágenes",
+  "it": "Salva pagine come immagini",
+  "pt": "Salvar páginas como imagens",
+  "nl": "Pagina's opslaan als afbeeldingen"
+ },
+ "folder": {
+  "en": "Folder",
+  "de": "Ordner",
+  "fr": "Dossier",
+  "es": "Carpeta",
+  "it": "Cartella",
+  "pt": "Pasta",
+  "nl": "Map"
+ },
+ "browse": {
+  "en": "~Browse...",
+  "de": "Durchsuchen…",
+  "fr": "Parcourir...",
+  "es": "Examinar...",
+  "it": "Sfoglia...",
+  "pt": "Procurar...",
+  "nl": "Bladeren..."
+ },
+ "file": {
+  "en": "File name",
+  "de": "Dateiname",
+  "fr": "Nom de fichier",
+  "es": "Nombre",
+  "it": "Nome file",
+  "pt": "Nome",
+  "nl": "Bestandsnaam"
+ },
+ "slides": {
+  "en": "Slides",
+  "de": "Folien",
+  "fr": "Diapos",
+  "es": "Diapositivas",
+  "it": "Diapositive",
+  "pt": "Slides",
+  "nl": "Dia's"
+ },
+ "pages": {
+  "en": "Pages",
+  "de": "Seiten",
+  "fr": "Pages",
+  "es": "Páginas",
+  "it": "Pagine",
+  "pt": "Páginas",
+  "nl": "Pagina's"
+ },
+ "all_s": {
+  "en": "~All slides (%1)",
+  "de": "Alle Folien (%1)",
+  "fr": "Toutes les diapos (%1)",
+  "es": "Todas las diapositivas (%1)",
+  "it": "Tutte le diapositive (%1)",
+  "pt": "Todos os slides (%1)",
+  "nl": "Alle dia's (%1)"
+ },
+ "all_p": {
+  "en": "~All pages (%1)",
+  "de": "Alle Seiten (%1)",
+  "fr": "Toutes les pages (%1)",
+  "es": "Todas las páginas (%1)",
+  "it": "Tutte le pagine (%1)",
+  "pt": "Todas as páginas (%1)",
+  "nl": "Alle pagina's (%1)"
+ },
+ "only": {
+  "en": "~Only",
+  "de": "Nur",
+  "fr": "Seulement",
+  "es": "Solo",
+  "it": "Solo",
+  "pt": "Somente",
+  "nl": "Alleen"
+ },
+ "hidden": {
+  "en": "~Hidden slides too",
+  "de": "Auch ausgeblendete Folien",
+  "fr": "Inclure les diapos masquées",
+  "es": "También las ocultas",
+  "it": "Anche quelle nascoste",
+  "pt": "Também os slides ocultos",
+  "nl": "Ook verborgen dia's"
+ },
+ "format": {
+  "en": "Format",
+  "de": "Format",
+  "fr": "Format",
+  "es": "Formato",
+  "it": "Formato",
+  "pt": "Formato",
+  "nl": "Indeling"
+ },
+ "background": {
+  "en": "Background",
+  "de": "Hintergrund",
+  "fr": "Arrière-plan",
+  "es": "Fondo",
+  "it": "Sfondo",
+  "pt": "Plano de fundo",
+  "nl": "Achtergrond"
+ },
+ "white": {
+  "en": "~White",
+  "de": "Weiß",
+  "fr": "Blanc",
+  "es": "Blanco",
+  "it": "Bianco",
+  "pt": "Branco",
+  "nl": "Wit"
+ },
+ "glass": {
+  "en": "~Transparent",
+  "de": "Transparent",
+  "fr": "Transparent",
+  "es": "Transparente",
+  "it": "Trasparente",
+  "pt": "Transparente",
+  "nl": "Transparant"
+ },
+ "size": {
+  "en": "Size",
+  "de": "Größe",
+  "fr": "Taille",
+  "es": "Tamaño",
+  "it": "Dimensione",
+  "pt": "Tamanho",
+  "nl": "Grootte"
+ },
+ "px": {
+  "en": "pixels wide",
+  "de": "Pixel breit",
+  "fr": "pixels de large",
+  "es": "píxeles de ancho",
+  "it": "pixel di larghezza",
+  "pt": "pixels de largura",
+  "nl": "pixels breed"
+ },
+ "dpi": {
+  "en": "dpi",
+  "de": "dpi",
+  "fr": "ppp",
+  "es": "ppp",
+  "it": "dpi",
+  "pt": "dpi",
+  "nl": "dpi"
+ },
+ "names": {
+  "en": "Names",
+  "de": "Namen",
+  "fr": "Noms",
+  "es": "Nombres",
+  "it": "Nomi",
+  "pt": "Nomes",
+  "nl": "Namen"
+ },
+ "numbers": {
+  "en": "N~umbers",
+  "de": "Nummern",
+  "fr": "Numéros",
+  "es": "Números",
+  "it": "Numeri",
+  "pt": "Números",
+  "nl": "Nummers"
+ },
+ "names_s": {
+  "en": "Slide na~mes",
+  "de": "Foliennamen",
+  "fr": "Noms des diapos",
+  "es": "De las diapositivas",
+  "it": "Delle diapositive",
+  "pt": "Nomes dos slides",
+  "nl": "Dianamen"
+ },
+ "names_p": {
+  "en": "Page na~mes",
+  "de": "Seitennamen",
+  "fr": "Noms des pages",
+  "es": "De las páginas",
+  "it": "Delle pagine",
+  "pt": "Nomes das páginas",
+  "nl": "Namen van de pagina's"
+ },
+ "save": {
+  "en": "~Save",
+  "de": "Speichern",
+  "fr": "Enregistrer",
+  "es": "Guardar",
+  "it": "Salva",
+  "pt": "Salvar",
+  "nl": "Opslaan"
+ },
+ "cancel": {
+  "en": "Cancel",
+  "de": "Abbrechen",
+  "fr": "Annuler",
+  "es": "Cancelar",
+  "it": "Annulla",
+  "pt": "Cancelar",
+  "nl": "Annuleren"
+ },
+ "each": {
+  "en": "Each picture: %1 x %2 pixels.",
+  "de": "Jedes Bild: %1 x %2 Pixel.",
+  "fr": "Chaque image : %1 x %2 pixels.",
+  "es": "Cada imagen: %1 x %2 píxeles.",
+  "it": "Ogni immagine: %1 x %2 pixel.",
+  "pt": "Cada imagem: %1 x %2 pixels.",
+  "nl": "Elke afbeelding: %1 x %2 pixels."
+ },
+ "anysize": {
+  "en": "An SVG can be shown in any size.",
+  "de": "Ein SVG lässt sich in jeder Größe anzeigen.",
+  "fr": "Un SVG s'affiche dans toutes les tailles.",
+  "es": "Un SVG se puede mostrar en cualquier tamaño.",
+  "it": "Un SVG può essere visualizzato in qualsiasi dimensione.",
+  "pt": "Um SVG pode ser exibido em qualquer tamanho.",
+  "nl": "Een SVG kan in elke grootte worden getoond."
+ },
+ "first": {
+  "en": "First file: %1",
+  "de": "Erste Datei: %1",
+  "fr": "Premier fichier : %1",
+  "es": "Primer archivo: %1",
+  "it": "Primo file: %1",
+  "pt": "Primeiro arquivo: %1",
+  "nl": "Eerste bestand: %1"
+ },
+ "working": {
+  "en": "Saving pictures",
+  "de": "Bilder werden gespeichert",
+  "fr": "Enregistrement des images",
+  "es": "Guardando imágenes",
+  "it": "Salvataggio delle immagini",
+  "pt": "Salvando imagens",
+  "nl": "Afbeeldingen worden opgeslagen"
+ },
+ "of": {
+  "en": "%1 of %2",
+  "de": "%1 von %2",
+  "fr": "%1 sur %2",
+  "es": "%1 de %2",
+  "it": "%1 di %2",
+  "pt": "%1 de %2",
+  "nl": "%1 van %2"
+ },
+ "stop": {
+  "en": "~Stop",
+  "de": "Stopp",
+  "fr": "Arrêter",
+  "es": "Detener",
+  "it": "Interrompi",
+  "pt": "Parar",
+  "nl": "Stoppen"
+ },
+ "open": {
+  "en": "~Open folder",
+  "de": "Ordner öffnen",
+  "fr": "Ouvrir le dossier",
+  "es": "Abrir carpeta",
+  "it": "Apri cartella",
+  "pt": "Abrir pasta",
+  "nl": "Map openen"
+ },
+ "close": {
+  "en": "Close",
+  "de": "Schließen",
+  "fr": "Fermer",
+  "es": "Cerrar",
+  "it": "Chiudi",
+  "pt": "Fechar",
+  "nl": "Sluiten"
+ },
+ "res_ok": {
+  "en": "Pictures saved: %1",
+  "de": "Gespeicherte Bilder: %1",
+  "fr": "Images enregistrées : %1",
+  "es": "Imágenes guardadas: %1",
+  "it": "Immagini salvate: %1",
+  "pt": "Imagens salvas: %1",
+  "nl": "Opgeslagen afbeeldingen: %1"
+ },
+ "res_left": {
+  "en": "Pictures saved: %1. Left out: %2",
+  "de": "Gespeicherte Bilder: %1. Ausgelassen: %2",
+  "fr": "Images enregistrées : %1. Omises : %2",
+  "es": "Imágenes guardadas: %1. Omitidas: %2",
+  "it": "Immagini salvate: %1. Tralasciate: %2",
+  "pt": "Imagens salvas: %1. Ignoradas: %2",
+  "nl": "Opgeslagen afbeeldingen: %1. Overgeslagen: %2"
+ },
+ "saved": {
+  "en": "Saved:",
+  "de": "Gespeichert:",
+  "fr": "Enregistrées :",
+  "es": "Guardadas:",
+  "it": "Salvate:",
+  "pt": "Salvas:",
+  "nl": "Opgeslagen:"
+ },
+ "s1": {
+  "en": "Slide %1",
+  "de": "Folie %1",
+  "fr": "Diapo %1",
+  "es": "Diapositiva %1",
+  "it": "Diapositiva %1",
+  "pt": "Slide %1",
+  "nl": "Dia %1"
+ },
+ "sn": {
+  "en": "Slides %1",
+  "de": "Folien %1",
+  "fr": "Diapos %1",
+  "es": "Diapositivas %1",
+  "it": "Diapositive %1",
+  "pt": "Slides %1",
+  "nl": "Dia's %1"
+ },
+ "p1": {
+  "en": "Page %1",
+  "de": "Seite %1",
+  "fr": "Page %1",
+  "es": "Página %1",
+  "it": "Pagina %1",
+  "pt": "Página %1",
+  "nl": "Pagina %1"
+ },
+ "pn": {
+  "en": "Pages %1",
+  "de": "Seiten %1",
+  "fr": "Pages %1",
+  "es": "Páginas %1",
+  "it": "Pagine %1",
+  "pt": "Páginas %1",
+  "nl": "Pagina's %1"
+ },
+ "wrongdoc": {
+  "en": "This works with presentations and drawings.",
+  "de": "Das geht nur mit Präsentationen und Zeichnungen.",
+  "fr": "Cela fonctionne avec les présentations et les dessins.",
+  "es": "Esto funciona con presentaciones y dibujos.",
+  "it": "Funziona con presentazioni e disegni.",
+  "pt": "Isto funciona com apresentações e desenhos.",
+  "nl": "Dit werkt met presentaties en tekeningen."
+ },
+ "nofolder": {
+  "en": "This folder does not exist: %1",
+  "de": "Diesen Ordner gibt es nicht: %1",
+  "fr": "Ce dossier n'existe pas : %1",
+  "es": "Esta carpeta no existe: %1",
+  "it": "Questa cartella non esiste: %1",
+  "pt": "Esta pasta não existe: %1",
+  "nl": "Deze map bestaat niet: %1"
+ },
+ "whichpages": {
+  "en": "Which pages? Write them like this: 1-3, 5, 8-",
+  "de": "Welche Seiten? Zum Beispiel so: 1-3, 5, 8-",
+  "fr": "Quelles pages ? Par exemple : 1-3, 5, 8-",
+  "es": "¿Qué páginas? Por ejemplo: 1-3, 5, 8-",
+  "it": "Quali pagine? Per esempio: 1-3, 5, 8-",
+  "pt": "Quais páginas? Por exemplo: 1-3, 5, 8-",
+  "nl": "Welke pagina's? Bijvoorbeeld: 1-3, 5, 8-"
+ },
+ "dont": {
+  "en": "I don't understand \"%1\". Write pages like this: 1-3, 5, 8-",
+  "de": "„%1“ wurde nicht verstanden. Seiten bitte so angeben: 1-3, 5, 8-",
+  "fr": "« %1 » n'est pas compréhensible. Indiquez les pages ainsi : 1-3, 5, 8-",
+  "es": "No se entiende «%1». Escriba las páginas así: 1-3, 5, 8-",
+  "it": "\"%1\" non è comprensibile. Scrivi le pagine così: 1-3, 5, 8-",
+  "pt": "Não entendi \"%1\". Escreva as páginas assim: 1-3, 5, 8-",
+  "nl": "\"%1\" is niet duidelijk. Geef pagina's zo op: 1-3, 5, 8-"
+ },
+ "nopage": {
+  "en": "There is no page %1. The last one is %2.",
+  "de": "Es gibt keine Seite %1. Die letzte ist %2.",
+  "fr": "Il n'y a pas de page %1. La dernière est la page %2.",
+  "es": "No hay página %1. La última es la %2.",
+  "it": "Non c'è una pagina %1. L'ultima è la %2.",
+  "pt": "Não existe a página %1. A última é a %2.",
+  "nl": "Er is geen pagina %1. De laatste is %2."
+ },
+ "backwards": {
+  "en": "\"%1\" runs backwards. Write the smaller number first.",
+  "de": "„%1“ ist verkehrt herum. Bitte die kleinere Zahl zuerst.",
+  "fr": "« %1 » est à l'envers. Indiquez d'abord le plus petit numéro.",
+  "es": "«%1» está al revés. Escriba primero el número menor.",
+  "it": "\"%1\" è al contrario. Scrivi prima il numero più piccolo.",
+  "pt": "\"%1\" está invertido. Escreva primeiro o número menor.",
+  "nl": "\"%1\" staat in de verkeerde volgorde. Geef eerst het kleinste nummer op."
+ },
+ "nopages": {
+  "en": "No pages are given.",
+  "de": "Es sind keine Seiten angegeben.",
+  "fr": "Aucune page n'est indiquée.",
+  "es": "No se ha indicado ninguna página.",
+  "it": "Nessuna pagina indicata.",
+  "pt": "Nenhuma página foi indicada.",
+  "nl": "Er zijn geen pagina's opgegeven."
+ },
+ "needfolder": {
+  "en": "Please choose a folder.",
+  "de": "Bitte einen Ordner wählen.",
+  "fr": "Veuillez choisir un dossier.",
+  "es": "Elija una carpeta.",
+  "it": "Scegli una cartella.",
+  "pt": "Escolha uma pasta.",
+  "nl": "Kies een map."
+ },
+ "needsize": {
+  "en": "Please write the size as a whole number, for example 1920.",
+  "de": "Bitte die Größe als ganze Zahl angeben, zum Beispiel 1920.",
+  "fr": "Veuillez indiquer la taille sous forme de nombre entier, par exemple 1920.",
+  "es": "Escriba el tamaño como número entero, por ejemplo 1920.",
+  "it": "Scrivi la dimensione come numero intero, per esempio 1920.",
+  "pt": "Escreva o tamanho como número inteiro, por exemplo 1920.",
+  "nl": "Geef de grootte op als geheel getal, bijvoorbeeld 1920."
+ },
+ "there1": {
+  "en": "This file is there already:",
+  "de": "Diese Datei gibt es schon:",
+  "fr": "Ce fichier existe déjà :",
+  "es": "Este archivo ya existe:",
+  "it": "Questo file esiste già:",
+  "pt": "Este arquivo já existe:",
+  "nl": "Dit bestand bestaat al:"
+ },
+ "theren": {
+  "en": "These files are there already (%1):",
+  "de": "Diese Dateien gibt es schon (%1):",
+  "fr": "Ces fichiers existent déjà (%1) :",
+  "es": "Estos archivos ya existen (%1):",
+  "it": "Questi file esistono già (%1):",
+  "pt": "Estes arquivos já existem (%1):",
+  "nl": "Deze bestanden bestaan al (%1):"
+ },
+ "more": {
+  "en": "and %1 more",
+  "de": "und %1 weitere",
+  "fr": "et %1 de plus",
+  "es": "y %1 más",
+  "it": "e ancora %1",
+  "pt": "e mais %1",
+  "nl": "en nog %1"
+ },
+ "replace": {
+  "en": "Replace?",
+  "de": "Ersetzen?",
+  "fr": "Remplacer ?",
+  "es": "¿Reemplazar?",
+  "it": "Sostituire?",
+  "pt": "Substituir?",
+  "nl": "Vervangen?"
+ },
+ "layer": {
+  "en": "There is something on a hidden layer. You don't see it on the screen, but the pictures will show it.",
+  "de": "Auf einer ausgeblendeten Ebene liegt etwas. Auf dem Bildschirm ist es nicht zu sehen, auf den Bildern schon.",
+  "fr": "Il y a quelque chose sur une couche masquée. Vous ne le voyez pas à l'écran, mais il sera visible sur les images.",
+  "es": "Hay algo en una capa oculta. No se ve en la pantalla, pero aparecerá en las imágenes.",
+  "it": "C'è qualcosa su un livello nascosto. Sullo schermo non si vede, ma nelle immagini sì.",
+  "pt": "Há algo em uma camada oculta. Não aparece na tela, mas vai aparecer nas imagens.",
+  "nl": "Er staat iets op een verborgen laag. Op het scherm is het niet te zien, maar op de afbeeldingen wel."
+ },
+ "anyway": {
+  "en": "Save anyway?",
+  "de": "Trotzdem speichern?",
+  "fr": "Enregistrer quand même ?",
+  "es": "¿Guardar de todos modos?",
+  "it": "Salvare comunque?",
+  "pt": "Salvar mesmo assim?",
+  "nl": "Toch opslaan?"
+ },
+ "sorry": {
+  "en": "Something went wrong, sorry: %1",
+  "de": "Leider ist etwas schiefgegangen: %1",
+  "fr": "Désolé, une erreur s'est produite : %1",
+  "es": "Lo sentimos, algo ha fallado: %1",
+  "it": "Purtroppo qualcosa è andato storto: %1",
+  "pt": "Desculpe, algo deu errado: %1",
+  "nl": "Er is helaas iets misgegaan: %1"
+ },
+ "next": {
+  "en": "The next window shows what was done until then.",
+  "de": "Das nächste Fenster zeigt, was bis dahin gespeichert wurde.",
+  "fr": "La fenêtre suivante montre ce qui a été fait jusque-là.",
+  "es": "La ventana siguiente muestra lo que se hizo hasta entonces.",
+  "it": "La finestra successiva mostra ciò che è stato fatto fino a quel punto.",
+  "pt": "A próxima janela mostra o que foi feito até então.",
+  "nl": "Het volgende venster toont wat er tot dan toe is gedaan."
+ },
+ "r_stop": {
+  "en": "not saved, you pressed Stop",
+  "de": "nicht gespeichert, weil Sie Stopp gedrückt haben",
+  "fr": "enregistrement interrompu : vous avez cliqué sur Arrêter",
+  "es": "sin guardar, usted pulsó Detener",
+  "it": "salvataggio interrotto: hai premuto Interrompi",
+  "pt": "sem salvar: você clicou em Parar",
+  "nl": "niet opgeslagen, u hebt op Stoppen geklikt"
+ },
+ "r_error": {
+  "en": "not reached, because of the error",
+  "de": "wegen des Fehlers nicht erreicht",
+  "fr": "aucun enregistrement, à cause de l'erreur",
+  "es": "sin procesar, a causa del error",
+  "it": "nessun salvataggio, a causa dell'errore",
+  "pt": "sem processar, por causa do erro",
+  "nl": "niet bereikt vanwege de fout"
+ },
+ "r_hidden": {
+  "en": "hidden slide",
+  "de": "ausgeblendete Folie",
+  "fr": "diapo masquée",
+  "es": "diapositiva oculta",
+  "it": "diapositiva nascosta",
+  "pt": "slide oculto",
+  "nl": "verborgen dia"
+ },
+ "r_gone": {
+  "en": "deleted, or the document was closed, before it was saved",
+  "de": "vor dem Speichern gelöscht, oder das Dokument wurde geschlossen",
+  "fr": "aucun enregistrement : suppression entre-temps, ou document fermé",
+  "es": "sin guardar: eliminación entretanto, o documento cerrado",
+  "it": "nessun salvataggio: eliminazione nel frattempo, o documento chiuso",
+  "pt": "sem salvar: exclusão nesse meio-tempo, ou documento fechado",
+  "nl": "verwijderd vóór het opslaan, of het document is gesloten"
+ },
+ "r_exists": {
+  "en": "a file with this name is there already: %1",
+  "de": "eine Datei mit diesem Namen gibt es schon: %1",
+  "fr": "un fichier porte déjà ce nom : %1",
+  "es": "ya existe un archivo con este nombre: %1",
+  "it": "esiste già un file con questo nome: %1",
+  "pt": "já existe um arquivo com este nome: %1",
+  "nl": "er bestaat al een bestand met deze naam: %1"
+ },
+ "r_folder": {
+  "en": "a folder has this name: %1",
+  "de": "ein Ordner heißt schon so: %1",
+  "fr": "un dossier porte déjà ce nom : %1",
+  "es": "una carpeta tiene este nombre: %1",
+  "it": "una cartella ha questo nome: %1",
+  "pt": "uma pasta tem este nome: %1",
+  "nl": "een map heeft deze naam: %1"
+ },
+ "r_write": {
+  "en": "LibreOffice could not write the picture. Is the disk full, or is writing not allowed in this folder?",
+  "de": "LibreOffice konnte das Bild nicht schreiben. Ist der Datenträger voll, oder ist der Ordner schreibgeschützt?",
+  "fr": "LibreOffice n'a pas pu écrire l'image. Le disque est-il plein, ou l'écriture est-elle interdite dans ce dossier ?",
+  "es": "LibreOffice no pudo escribir la imagen. ¿Está lleno el disco o no se permite escribir en esta carpeta?",
+  "it": "LibreOffice non è riuscito a scrivere l'immagine. Il disco è pieno, o non è permesso scrivere in questa cartella?",
+  "pt": "O LibreOffice não conseguiu gravar a imagem. O disco está cheio ou não é permitido gravar nesta pasta?",
+  "nl": "LibreOffice kon de afbeelding niet schrijven. Is de schijf vol, of mag er niet in deze map worden geschreven?"
+ },
+ "r_none": {
+  "en": "LibreOffice wrote no picture",
+  "de": "LibreOffice hat kein Bild geschrieben",
+  "fr": "LibreOffice n'a pas écrit d'image",
+  "es": "LibreOffice no escribió ninguna imagen",
+  "it": "LibreOffice non ha scritto nessuna immagine",
+  "pt": "o LibreOffice não gravou nenhuma imagem",
+  "nl": "LibreOffice heeft geen afbeelding geschreven"
+ },
+ "r_empty": {
+  "en": "LibreOffice wrote an empty picture (is the disk full?)",
+  "de": "LibreOffice hat ein leeres Bild geschrieben (ist der Datenträger voll?)",
+  "fr": "LibreOffice a écrit une image vide (le disque est-il plein ?)",
+  "es": "LibreOffice escribió una imagen vacía (¿está lleno el disco?)",
+  "it": "LibreOffice ha scritto un'immagine vuota (il disco è pieno?)",
+  "pt": "o LibreOffice gravou uma imagem vazia (o disco está cheio?)",
+  "nl": "LibreOffice heeft een lege afbeelding geschreven (is de schijf vol?)"
+ },
+ "r_size": {
+  "en": "the picture came out in the wrong size (%1 x %2 instead of %3 x %4)",
+  "de": "das Bild hat die falsche Größe (%1 x %2 statt %3 x %4)",
+  "fr": "l'image n'a pas la bonne taille (%1 x %2 au lieu de %3 x %4)",
+  "es": "la imagen salió con un tamaño incorrecto (%1 x %2 en lugar de %3 x %4)",
+  "it": "l'immagine ha la dimensione sbagliata (%1 x %2 invece di %3 x %4)",
+  "pt": "a imagem saiu com o tamanho errado (%1 x %2 em vez de %3 x %4)",
+  "nl": "de afbeelding heeft de verkeerde grootte (%1 x %2 in plaats van %3 x %4)"
+ },
+ "r_appeared": {
+  "en": "a file with this name has appeared meanwhile: %1",
+  "de": "inzwischen gibt es eine Datei mit diesem Namen: %1",
+  "fr": "un fichier portant ce nom est apparu entre-temps : %1",
+  "es": "entretanto ha aparecido un archivo con este nombre: %1",
+  "it": "nel frattempo è comparso un file con questo nome: %1",
+  "pt": "nesse meio-tempo surgiu um arquivo com este nome: %1",
+  "nl": "er is intussen een bestand met deze naam verschenen: %1"
+ },
+ "r_old": {
+  "en": "the old file could not be deleted and is now called %1",
+  "de": "die alte Datei ließ sich nicht löschen und heißt jetzt %1",
+  "fr": "l'ancien fichier n'a pas pu être supprimé et s'appelle maintenant %1",
+  "es": "el archivo antiguo no se pudo eliminar y ahora se llama %1",
+  "it": "non è stato possibile eliminare il vecchio file, che ora si chiama %1",
+  "pt": "o arquivo antigo não pôde ser excluído e agora se chama %1",
+  "nl": "het oude bestand kon niet worden verwijderd en heet nu %1"
+ },
+ "r_failed": {
+  "en": "it failed: %1",
+  "de": "fehlgeschlagen: %1",
+  "fr": "échec : %1",
+  "es": "ha fallado: %1",
+  "it": "non riuscito: %1",
+  "pt": "falhou: %1",
+  "nl": "mislukt: %1"
+ },
+ "r_aside": {
+  "en": "Your old file is now called %1, the new picture %2",
+  "de": "Ihre alte Datei heißt jetzt %1, das neue Bild %2",
+  "fr": "Votre ancien fichier s'appelle maintenant %1, la nouvelle image %2",
+  "es": "Su archivo antiguo se llama ahora %1; la imagen nueva, %2",
+  "it": "Il tuo vecchio file ora si chiama %1, la nuova immagine %2",
+  "pt": "Seu arquivo antigo agora se chama %1, a nova imagem %2",
+  "nl": "Uw oude bestand heet nu %1, de nieuwe afbeelding %2"
+ },
+ "r_large": {
+  "en": "the picture would be too large: %1 x %2 pixels, at most %3 per side are possible",
+  "de": "das Bild wäre zu groß: %1 x %2 Pixel, möglich sind höchstens %3 je Kante",
+  "fr": "l'image serait trop grande : %1 x %2 pixels, le maximum est de %3 par côté",
+  "es": "la imagen sería demasiado grande: %1 x %2 píxeles; el máximo es %3 por lado",
+  "it": "l'immagine sarebbe troppo grande: %1 x %2 pixel, il massimo è %3 per lato",
+  "pt": "a imagem seria grande demais: %1 x %2 pixels, o máximo é %3 por lado",
+  "nl": "de afbeelding zou te groot zijn: %1 x %2 pixels, het maximum is %3 per zijde"
+ },
+ "r_glass": {
+  "en": "too large for a transparent background: %1 x %2 pixels are more than 16.7 million. Choose a smaller size, or white",
+  "de": "zu groß für einen transparenten Hintergrund: %1 x %2 Pixel sind mehr als 16,7 Millionen. Bitte eine kleinere Größe oder Weiß wählen",
+  "fr": "image trop grande pour un arrière-plan transparent : %1 x %2 pixels dépassent 16,7 millions. Choisissez une taille plus petite, ou le blanc",
+  "es": "demasiado grande para un fondo transparente: %1 x %2 píxeles son más de 16,7 millones. Elija un tamaño menor o el fondo blanco",
+  "it": "troppo grande per uno sfondo trasparente: %1 x %2 pixel sono più di 16,7 milioni. Scegli una dimensione minore o il bianco",
+  "pt": "grande demais para um fundo transparente: %1 x %2 pixels são mais de 16,7 milhões. Escolha um tamanho menor ou o fundo branco",
+  "nl": "te groot voor een transparante achtergrond: %1 x %2 pixels is meer dan 16,7 miljoen. Kies een kleinere grootte, of wit"
+ },
+ "word": {
+  "en": "Page",
+  "de": "Seite",
+  "fr": "Page",
+  "es": "Página",
+  "it": "Pagina",
+  "pt": "Página",
+  "nl": "Pagina"
+ },
+ "about": {
+  "en": "Saves every slide of a presentation, or every page of a drawing, as its own picture: PNG (white or transparent background), JPG or SVG. You find it in the File menu. It asks before it replaces a file, and tells you at the end which pages were saved and which were not.",
+  "de": "Speichert jede Folie einer Präsentation oder jede Seite einer Zeichnung als eigenes Bild: PNG (weißer oder transparenter Hintergrund), JPG oder SVG. Zu finden im Menü Datei. Die Erweiterung fragt, bevor sie eine Datei ersetzt, und zeigt am Ende, welche Seiten gespeichert wurden und welche nicht.",
+  "fr": "Enregistre chaque diapo d'une présentation, ou chaque page d'un dessin, comme image distincte : PNG (arrière-plan blanc ou transparent), JPG ou SVG. Dans le menu Fichier. L'extension demande avant de remplacer un fichier et indique à la fin quelles pages ont été enregistrées et lesquelles ne l'ont pas été.",
+  "es": "Guarda cada diapositiva de una presentación, o cada página de un dibujo, como imagen independiente: PNG (fondo blanco o transparente), JPG o SVG. Está en el menú Archivo. Pregunta antes de reemplazar un archivo y al final indica qué páginas se guardaron y cuáles no.",
+  "it": "Salva ogni diapositiva di una presentazione, o ogni pagina di un disegno, come immagine a sé: PNG (sfondo bianco o trasparente), JPG o SVG. Si trova nel menu File. Chiede prima di sostituire un file e alla fine indica quali pagine sono state salvate e quali no.",
+  "pt": "Salva cada slide de uma apresentação, ou cada página de um desenho, como uma imagem separada: PNG (fundo branco ou transparente), JPG ou SVG. Fica no menu Arquivo. Pergunta antes de substituir um arquivo e, no fim, mostra quais páginas foram salvas e quais não.",
+  "nl": "Slaat elke dia van een presentatie, of elke pagina van een tekening, op als aparte afbeelding: PNG (witte of transparante achtergrond), JPG of SVG. Te vinden in het menu Bestand. De extensie vraagt om bevestiging voordat ze een bestand vervangt en laat aan het eind zien welke pagina's zijn opgeslagen en welke niet."
+ }
+}

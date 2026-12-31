@@ -31,8 +31,8 @@ window = dialog('Window', 'Save pages as pictures', W, 258, [
     label('L2', 32, 'File name', B), ctl('textfield', 'Stem', F, 32, 154, B, None, T),
     label('L3', 58, 'Pages'),
     [ctl('radio', 'All', F, 58, 150, R, '~All pages', CH, checked='true'),
-     ctl('radio', 'Some', F, 75, 38, R, '~Only', CH, checked='false')],
-    ctl('textfield', 'Pages', 108, 72, 112, B, None, T), ctl('text', 'L4', 226, 72, 56, B, '1-3, 5, 8-', valign='center', nolabel='true'),
+     ctl('radio', 'Some', F, 75, 50, R, '~Only', CH, checked='false')],
+    ctl('textfield', 'Pages', 118, 72, 102, B, None, T), ctl('text', 'L4', 226, 72, 56, B, '1-3, 5, 8-', valign='center', nolabel='true'),
     ctl('checkbox', 'Hidden', F, 92, 150, R, '~Hidden slides too', CH, checked='false'),
     label('L5', 112, 'Format'),
     [ctl('radio', 'Png', F, 112, 40, R, '~PNG', CH, checked='true'), ctl('radio', 'Jpg', 108, 112, 40, R, '~JPG', CH, checked='false'), ctl('radio', 'Svg', 150, 112, 40, R, 'S~VG', CH, checked='false')],
@@ -64,20 +64,36 @@ def module(name): return (HEAD + '<!DOCTYPE script:module PUBLIC "-//OpenOffice.
 def lib(names): return (HEAD + '<!DOCTYPE library:library PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "library.dtd">\n'
     f'<library:library xmlns:library="http://openoffice.org/2000/library" library:name="{LIB}" library:readonly="false" library:passwordprotected="false">' + ''.join(f'<library:element library:name="{n}"/>' for n in names) + '</library:library>')
 
+import json
+texts = json.load(open(here + '/src/texts.json', encoding='utf-8')); LANGS = list(texts['folder'])
+def bas(t): return '"' + t.replace('"', '""') + '"'
+def table():   # one function per language: a Basic procedure has its limits
+    out = ["' Made by build.py from src/texts.json. Do not edit.", 'Option Explicit', 'Private lang As String', '', "' The text KEY in the language of LibreOffice, with %1 to %4 filled in. English where there is no translation.",
+        'Function T(key As String, Optional a, Optional b, Optional c, Optional d) As String', '\tDim i As Long, s As String', '\tIf lang = "" Then lang = Language()', '\tSelect Case lang']
+    out += [f'\t\tCase "{l}" : T = T_{l}(key)' for l in LANGS if l != 'en'] + ['\tEnd Select', '\tIf T = "" Then T = T_en(key)', '\ts = T : T = ""',
+        '\tFor i = 1 To Len(s) \' not with Replace: a file name may contain %1 itself', '\t\tIf Mid(s, i, 1) = "%" And InStr("1234", Mid(s & " ", i + 1, 1)) > 0 Then', '\t\t\ti = i + 1',
+        '\t\t\tSelect Case Mid(s, i, 1)'] + [f'\t\t\t\tCase "{n}" : T = T & {v}' for n, v in zip('1234', 'abcd')] + ['\t\t\tEnd Select', '\t\tElse', '\t\t\tT = T & Mid(s, i, 1)', '\t\tEnd If', '\tNext i', 'End Function', '',
+        'Function Language() As String', '\tDim p(0) As New com.sun.star.beans.PropertyValue', '\tLanguage = "en"', '\tOn Error Resume Next', '\tp(0).Name = "nodepath" : p(0).Value = "/org.openoffice.Setup/L10N"',
+        '\tLanguage = LCase(Left(CreateUnoService("com.sun.star.configuration.ConfigurationProvider").createInstanceWithArguments("com.sun.star.configuration.ConfigurationAccess", p()).getByName("ooLocale"), 2))', '\tIf Language = "" Then Language = "en"', 'End Function', '']
+    for l in LANGS: out += [f'Function T_{l}(key As String) As String', '\tSelect Case key'] + [f'\t\tCase "{k}" : T_{l} = {bas(v[l])}' for k, v in texts.items() if k not in ('about', 'menu_s', 'menu_p')] + ['\tEnd Select', 'End Function', '']
+    return '\n'.join(out)
+open(here + '/src/Texts.bas', 'w', encoding='utf-8').write(table())
+XL = lambda l: {'en': 'en-US', 'pt': 'pt-BR'}.get(l, l)
+
 BOTH = 'com.sun.star.presentation.PresentationDocument,com.sun.star.drawing.DrawingDocument'
 def prop(n, v): return f'<prop oor:name="{n}" oor:type="xs:string"><value>{escape(v)}</value></prop>'
 def merge(id, ctx, title): return (f'<node oor:name="{id}" oor:op="replace">' + prop('MergePoint', '.uno:PickList\\.uno:ExportTo') + prop('MergeCommand', 'AddAfter') + prop('MergeFallback', 'AddPath') + prop('MergeContext', ctx) +
-    '<node oor:name="MenuItems"><node oor:name="m1" oor:op="replace">' + prop('Context', ctx) + prop('URL', MACRO % 'Main') + f'<prop oor:name="Title" oor:type="xs:string"><value xml:lang="en-US">{title}</value></prop>' + prop('Target', '_self') + '</node></node></node>')
+    '<node oor:name="MenuItems"><node oor:name="m1" oor:op="replace">' + prop('Context', ctx) + prop('URL', MACRO % 'Main') + '<prop oor:name="Title" oor:type="xs:string">' + "".join(f'<value xml:lang="{x}">{escape(texts[title][l])}</value>' for l in LANGS for x in ([XL(l), "pt"] if l == "pt" else [XL(l)])) + '</prop>' + prop('Target', '_self') + '</node></node></node>')
 addons = (HEAD + '<oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="Addons" oor:package="org.openoffice.Office"><node oor:name="AddonUI"><node oor:name="OfficeMenuBarMerging">'
-    f'<node oor:name="{ID}" oor:op="replace">' + merge('impress', BOTH.split(',')[0], 'Save Slides as Pictures...') + merge('draw', BOTH.split(',')[1], 'Save Pages as Pictures...') + '</node></node></node></oor:component-data>')
+    f'<node oor:name="{ID}" oor:op="replace">' + merge('impress', BOTH.split(',')[0], 'menu_s') + merge('draw', BOTH.split(',')[1], 'menu_p') + '</node></node></node></oor:component-data>')
 manifest = (HEAD + '<manifest:manifest xmlns:manifest="http://openoffice.org/2001/manifest">'
     f'<manifest:file-entry manifest:full-path="{LIB}/" manifest:media-type="application/vnd.sun.star.basic-library"/>'
     '<manifest:file-entry manifest:full-path="Addons.xcu" manifest:media-type="application/vnd.sun.star.configuration-data"/></manifest:manifest>')
 description = (HEAD + f'<description xmlns="http://openoffice.org/extensions/description/2006" xmlns:d="http://openoffice.org/extensions/description/2006" xmlns:xlink="http://www.w3.org/1999/xlink"><identifier value="{ID}"/><version value="{V}"/>'
     '<display-name><name lang="en">Pages to Pictures</name></display-name><publisher><name xlink:href="https://github.com/agentoprimus" lang="en">Agent Oprimus</name></publisher>'
-    '<extension-description><src xlink:href="description.txt" lang="en"/></extension-description></description>')
-files = {'META-INF/manifest.xml': manifest, 'description.xml': description, 'description.txt': open(here + '/src/description.txt', encoding='utf-8').read(), 'Addons.xcu': addons,
-    f'{LIB}/script.xlb': lib(['Core', 'Ui']), f'{LIB}/dialog.xlb': lib(['Window', 'Working', 'Result']), f'{LIB}/Core.xba': module('Core'), f'{LIB}/Ui.xba': module('Ui'),
+    '<extension-description>' + ''.join(f'<src xlink:href="description/{l}.txt" lang="{l}"/>' for l in LANGS) + '</extension-description></description>')
+files = {'META-INF/manifest.xml': manifest, 'description.xml': description, **{f'description/{l}.txt': texts['about'][l] for l in LANGS}, 'Addons.xcu': addons,
+    f'{LIB}/script.xlb': lib(['Core', 'Ui', 'Texts']), f'{LIB}/dialog.xlb': lib(['Window', 'Working', 'Result']), f'{LIB}/Core.xba': module('Core'), f'{LIB}/Ui.xba': module('Ui'), f'{LIB}/Texts.xba': module('Texts'),
     f'{LIB}/Window.xdl': window, f'{LIB}/Working.xdl': working, f'{LIB}/Result.xdl': result}
 import xml.dom.minidom
 for n, t in files.items():

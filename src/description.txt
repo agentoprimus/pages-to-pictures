@@ -1,1 +1,0 @@
-Saves every slide of a presentation, or every page of a drawing, as its own picture: PNG (white or transparent background), JPG or SVG. You find it in the File menu. It asks before it replaces a file, and tells you at the end which pages were saved and which were not.

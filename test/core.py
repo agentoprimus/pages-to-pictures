@@ -83,12 +83,17 @@ try:
     for prog in ('draw', 'impress'):
         d = o.new(prog, 40); P = d.DrawPages; m = d.LayerManager; y = m.insertNewByIndex(m.Count); y.Name = 'Secret'; y.IsVisible = True; H = lambda pages='', hidden=False: o.call('OnHiddenLayers', d, pages, hidden)
         box(d, P.getByIndex(1), y); ok(f'{prog} layer visible: no warning', H() == '', H()); y.IsVisible = False; z = m.insertNewByIndex(m.Count); z.Name = 'SECRET'; z.IsVisible = True; box(d, P.getByIndex(3), z)   # only the upper case differs
-        ok(f'{prog} on the page', H() == '2' and H('1,3-') == '', H()); [box(d, P.getByIndex(i), y) for i in (4, 5, 6)]; ok(f'{prog} neighbours become a range', H() == '2, 5 to 7' and H('5,7') == '5, 7', (H(), H('5,7')))
+        ok(f'{prog} on the page', H() == '2' and H('1,3-') == '', H()); [box(d, P.getByIndex(i), y) for i in (4, 5, 6)]; ok(f'{prog} neighbours become a range', H() == '2, 5\u20137' and H('5,7') == '5, 7', (H(), H('5,7')))
         c = d.createInstance('com.sun.star.drawing.GroupShape'); P.getByIndex(8).add(c); a = d.createInstance('com.sun.star.drawing.RectangleShape'); b = d.createInstance('com.sun.star.drawing.RectangleShape'); c.add(a); c.add(b); m.attachShapeToLayer(b, y); m.attachShapeToLayer(c, m.getByIndex(0)); b.LayerName = 'Secret'
         ok(f'{prog} inside a group', H('9') == '9', (H('9'), c.LayerName, b.LayerName)); s = box(d, P.getByIndex(10), y); s.Visible = False; ok(f'{prog} invisible itself: no warning', H('11') == '', H('11'))
-        [box(d, P.getByIndex(i), y) for i in range(1, 40, 2)]; ok(f'{prog} many pages: the list stays short', len(H()) < 80 and H().endswith('and others'), H())
+        [box(d, P.getByIndex(i), y) for i in range(1, 40, 2)]; ok(f'{prog} many pages: the list stays short', len(H()) < 80 and H().endswith(', \u2026'), H())
         if prog == 'impress': P.getByIndex(2).IsBackgroundObjectsVisible = False
         box(d, P.getByIndex(0).MasterPage, y); ok(f'{prog} on the master page', H('1') == '1' and H('3') == ('' if prog == 'impress' else '3'), (H('1'), H('3'))); d.close(True)
+    # texts: every language, every place filled in, a % in a file name stays what it is
+    import json; X = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../src/texts.json', encoding='utf-8')); T = lambda k, *a: o.call('T', k, *a, module='Texts')
+    ok('a file name with %1 in a text', T('r_size', '%2', '%1', '5%', '100%') == 'the picture came out in the wrong size (%2 x %1 instead of 5% x 100%)', T('r_size', '%2', '%1', '5%', '100%'))
+    for l in X['folder']:
+        wrong = [k for k in X if k not in ('about', 'menu_s', 'menu_p') and o.call('T_' + l, k, module='Texts') != X[k][l]]; ok(f'texts in {l} arrive unchanged', wrong == [], wrong)
     # hidden slides
     d = o.new('impress', 3); d.DrawPages.getByIndex(1).Visible = False
     r = export(d, fresh()); ok('hidden slide is left out and said', r[1] == ('left', '2', 'hidden slide') and len(saved(r)) == 2, r)
