@@ -21,9 +21,14 @@ Download the `.oxt` file from the [releases](https://github.com/agentoprimus/pag
 
 - A picture can be at most 16,000 pixels wide or high.
 - Animations are not played: a slide is saved the way it looks with everything on it.
+- A transparent PNG can have at most 16.7 million pixels, for example 5400 x 3000. Above that, choose a white background.
+- Objects on hidden layers do appear in the pictures. The extension asks you before it saves such a page.
+- A page background from the master page fills a transparent PNG up to the edge; with a white background LibreOffice may keep the page margin white.
 - Writer and Calc are not supported.
 
 ## Tests
+
+`test/replace.py` makes the system refuse to rename files while a picture is replaced; `test/window.py` operates the real window while slides are added, deleted and the document is closed (both Linux only).
 
 `python3 build.py`, then `python3 test/core.py dist/*.oxt` (needs LibreOffice with Python-UNO, and Pillow). The test looks at the pictures themselves: right page, background, size, names, files that were there before.
 

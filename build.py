@@ -26,7 +26,7 @@ def dialog(id, title, w, h, rows, closeable=True):
 CH = {'on-itemstatechange': 'Changed'}; T = {'on-textchange': 'Changed'}
 L, F, W, R, B = 10, 66, 290, 12, 17  # left edge, where the fields start, width of the window, height of a line, of a field or button
 def label(id, y, text, h=R): return ctl('text', id, L, y, F - L - 4, h, text, valign='center')
-window = dialog('Window', 'Save pages as pictures', W, 252, [
+window = dialog('Window', 'Save pages as pictures', W, 258, [
     label('L1', 10, 'Folder', B), ctl('textfield', 'Folder', F, 10, 154, B), ctl('button', 'Browse', 226, 10, 54, B, '~Browse...', {'on-performaction': 'Browse'}),
     label('L2', 32, 'File name', B), ctl('textfield', 'Stem', F, 32, 154, B, None, T),
     label('L3', 58, 'Pages'),
@@ -42,16 +42,16 @@ window = dialog('Window', 'Save pages as pictures', W, 252, [
     ('<dlg:menulist dlg:id="Unit" dlg:tab-index="%d" dlg:left="108" dlg:top="149" dlg:width="84" dlg:height="17" dlg:spin="true">'
      '<dlg:menupopup><dlg:menuitem dlg:value="pixels wide"/><dlg:menuitem dlg:value="dpi"/></dlg:menupopup>'
      f'<script:event script:event-name="on-itemstatechange" script:macro-name={q(MACRO % "Changed")} script:language="Script"/></dlg:menulist>'),
-    ctl('text', 'Info', F, 168, 214, R, '', valign='center', nolabel='true'),
-    label('L8', 188, 'Names'),
-    [ctl('radio', 'ByNumber', F, 188, 60, R, 'N~umbers', CH, checked='true'), ctl('radio', 'ByName', 130, 188, 90, R, 'Page na~mes', CH, checked='false')],
-    ctl('text', 'Example', F, 202, 214, R, '', valign='center', nolabel='true'),
-    ctl('button', 'Ok', 166, 226, 54, B, '~Save', button_type='ok', default='true'),
-    ctl('button', 'Cancel', 226, 226, 54, B, 'Cancel', button_type='cancel')])
+    ctl('text', 'Info', F, 173, 214, 20, '', multiline='true', nolabel='true'),
+    label('L8', 197, 'Names'),
+    [ctl('radio', 'ByNumber', F, 197, 60, R, 'N~umbers', CH, checked='true'), ctl('radio', 'ByName', 130, 197, 90, R, 'Page na~mes', CH, checked='false')],
+    ctl('text', 'Example', F, 211, 214, R, '', valign='center', nolabel='true'),
+    ctl('button', 'Ok', 166, 232, 54, B, '~Save', button_type='ok', default='true'),
+    ctl('button', 'Cancel', 226, 232, 54, B, 'Cancel', button_type='cancel')])
 working = dialog('Working', 'Saving pictures', 180, 66, [
     ctl('text', 'Text', 10, 8, 160, 12, '', nolabel='true'),
     ctl('progressmeter', 'Bar', 10, 23, 160, 10, 0),
-    ctl('button', 'Stop', 63, 41, 54, B, '~Stop', {'on-performaction': 'StopClicked'})], False)
+    ctl('button', 'Stop', 63, 41, 54, B, '~Stop', {'on-performaction': 'StopClicked', 'on-keydown': 'StopKey'})], False)
 result = dialog('Result', 'Pages to Pictures', 250, 148, [
     ctl('text', 'Text', 10, 8, 230, R, '', nolabel='true'),
     ctl('text', 'Where', 10, 22, 230, 22, '', multiline='true', nolabel='true'),

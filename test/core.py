@@ -24,7 +24,7 @@ try:
     # page numbers
     R = lambda s, c=10: o.call('ParseRange', s, c)
     for s, want in (('', tuple(range(1, 11))), ('1-3, 5, 8-', (1, 2, 3, 5, 8, 9, 10)), ('-3', (1, 2, 3)), ('3', (3,)), ('5,1', (5, 1)), ('2,2,1-3', (2, 1, 3)), (' 4 - 5 ;7', (4, 5, 7)), ('2\u20134', (2, 3, 4)), ('10', (10,)), ('1,,2,', (1, 2))): ok(f'pages "{s}"', R(s) == want, R(s))
-    for s in ('0', '11', 'x', '1-x', '5-2', '-', '1-2-3', ',', '1.5', '99999999999', '-0', '+1', '1e3', '&H2'): ok(f'pages "{s}" refused with a sentence', isinstance(R(s), str) and len(R(s)) > 10, R(s))
+    for s in ('0', '11', '1 0', '1 2-3', 'x', '1-x', '5-2', '-', '1-2-3', ',', '1.5', '99999999999', '-0', '+1', '1e3', '&H2'): ok(f'pages "{s}" refused with a sentence', isinstance(R(s), str) and len(R(s)) > 10, R(s))
     # names
     N = lambda s: o.call('SafeName', s)
     for s, want in (('a/b\\c:d*e?f"g<h>i|j', 'a-b-c-d-e-f-g-h-i-j'), ('CON', '_CON'), ('con.txt', '_con.txt'), ('console', 'console'), (' ..x. . ', 'x'), ('...', ''), ('', ''), ('Größe 日本 😀', 'Größe 日本 😀'), ('a\nb\tc', 'a b c'), ('100% #1 & [x]', '100% #1 & [x]'), ('../../etc/x', '-..-etc-x')): ok(f'name {s!r}', N(s) == want, repr(N(s)))
@@ -64,6 +64,16 @@ try:
     ok('ten page names, ten files, none twice on Windows either', len(s) == 10 and len({x.lower() for x in s}) == 10 and sorted(os.listdir(t)) == sorted(s), r); print('    ', s)
     t = fresh(); r = export(d, t, stem='S 100% #a?b'); ok('number with a leading zero', saved(r)[0] == 'S 100% #a-b 01.png' and saved(r)[9] == 'S 100% #a-b 10.png' and sorted(os.listdir(t)) == saved(r), r)
     t2 = t + '/Fö lder %20 #x'; os.mkdir(t2); r = export(d, t2, pages='1'); ok('folder with blanks, %20 and #', os.listdir(t2) == ['x 01.png'], (r, os.listdir(t2)))
+    d.close(True)
+    # names at the limits
+    for c, most in (('日', 63), ('😀', 47), ('é', 95), ('y', 100)): v = N(c * 150); ok(f'150 times {c} is cut to {most} whole ones', v == c * most, (len(v), v[-3:]))
+    d = o.new('draw', 3, ['日' * 100, '日' * 100, 'e\u0301t']); t = fresh(); r = export(d, t, naming='name'); ok('long Japanese names, twice the same, and an accent stored apart', len(saved(r)) == 3 and sorted(os.listdir(t)) == sorted(saved(r)) and saved(r)[2] == 'e\u0301t 3.png', r)
+    t = fresh(); r = export(d, t, stem='z' * 200); ok('a long file name keeps its number', saved(r) == ['z' * 100 + f' {i}.png' for i in (1, 2, 3)], r)
+    # above 2^24 pixels LibreOffice shrinks transparent pictures
+    H = d.DrawPages.getByIndex(0).Height / d.DrawPages.getByIndex(0).Width; r = export(d, t, size=5000, clear=True, pages='1'); ok('transparent and too large: said, with what to do', r[0][0] == 'left' and 'transparent' in r[0][2] and 'smaller' in r[0][2], r)
+    w = int((16777216 / H) ** .5) - 2; t = fresh(); r = export(d, t, size=w, clear=True, pages='1'); ok(f'transparent just below the limit ({w} wide)', len(saved(r)) == 1 and Image.open(f'{t}/{saved(r)[0]}').size[0] == w, r)
+    if not WIN:
+        t = fresh(); t2 = fresh(); open(t2 + '/other', 'w').write('mine'); os.symlink(t2 + '/other', t + '/x 1.png'); r = export(d, t, pages='1', replace='x 1.png'); ok('replacing a link leaves the file behind it alone', open(t2 + '/other').read() == 'mine' and len(saved(r)) == 1 and os.path.getsize(t + '/x 1.png') > 500, (r, os.listdir(t), os.listdir(t2)))
     d.close(True)
     # hidden slides
     d = o.new('impress', 3); d.DrawPages.getByIndex(1).Visible = False

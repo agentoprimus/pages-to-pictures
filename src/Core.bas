@@ -20,7 +20,7 @@ Function ExportPages(doc As Object, folder As String, stem As String, kind As St
 		ElseIf plan(i)(0) = "left" Then
 			note = plan(i)(2)
 		Else
-			note = OnePage(doc.DrawPages.getByIndex(CLng(plan(i)(1)) - 1), files, dir, plan(i)(2), kind, wide, byDpi, glass, InStr(Chr(10) & allowed & Chr(10), Chr(10) & plan(i)(2) & Chr(10)) > 0)
+			note = OnePage(doc, plan(i)(3), files, dir, plan(i)(2), kind, wide, byDpi, glass, InStr(Chr(10) & allowed & Chr(10), Chr(10) & plan(i)(2) & Chr(10)) > 0)
 		End If
 		If Len(out) > 0 Then out = out & Chr(10)
 		If note = "" Then out = out & "saved" & Chr(9) & plan(i)(1) & Chr(9) & plan(i)(2) Else out = out & "left" & Chr(9) & plan(i)(1) & Chr(9) & note
@@ -46,7 +46,7 @@ Function Existing(doc As Object, folder As String, stem As String, kind As Strin
 	Existing = out
 End Function
 
-' One entry per page asked for: ("save", number, file name) or ("left", number, reason). An error is the only entry: ("error", text)
+' One entry per page asked for: ("save", number, file name, the page itself: it stays the right one if pages are moved meanwhile) or ("left", number, reason). An error is the only entry: ("error", text)
 Function MakePlan(doc As Object, stem As String, kind As String, pages As String, naming As String, hidden As Boolean) As Variant
 	Dim count As Long, wanted As Variant, i As Long, k As Long, plan() As Variant, used As String, title As String, root As String, places As Long, page As Object, tries As Long
 	count = doc.DrawPages.Count
@@ -62,13 +62,14 @@ Function MakePlan(doc As Object, stem As String, kind As String, pages As String
 		Else
 			root = ""
 			If naming = "name" Then root = SafeName(page.Name)
-			If root = "" Then root = SafeName(stem & " " & Right(String(places, "0") & k, places))
+			If root = "" Then root = SafeName(stem) & " " & Right(String(places, "0") & k, places)
+			If Marks(root) Then root = root & " " & Right(String(places, "0") & k, places) ' a Mac takes "e + accent" and "é" for one name
 			title = root : tries = 1
 			Do While InStr(used, Chr(10) & LCase(title) & Chr(10)) > 0 ' two pages with one name; disks of Windows and Mac don't tell A from a
 				tries = tries + 1 : title = root & " (" & tries & ")"
 			Loop
 			used = used & LCase(title) & Chr(10)
-			plan(i) = Array("save", CStr(k), title & "." & kind)
+			plan(i) = Array("save", CStr(k), title & "." & kind, page)
 		End If
 	Next i
 	MakePlan = plan
@@ -81,13 +82,13 @@ Function ParseRange(pages As String, count As Long) As Variant
 	parts = Split(Replace(Replace(pages, ";", ","), Chr(8211), "-"), ",")
 	n = -1 : seen = ","
 	For i = 0 To UBound(parts)
-		p = Replace(parts(i), " ", "")
+		p = Trim(parts(i))
 		If p <> "" Then
 			at = InStr(p, "-")
 			If at = 0 Then
 				a = p : b = p
 			Else
-				a = Left(p, at - 1) : b = Mid(p, at + 1)
+				a = Trim(Left(p, at - 1)) : b = Trim(Mid(p, at + 1))
 				If a = "" And b = "" Then ParseRange = "I don't understand """ & Trim(parts(i)) & """. Write pages like this: 1-3, 5, 8-" : Exit Function
 				If a = "" Then a = "1"
 				If b = "" Then b = CStr(count)
@@ -115,17 +116,18 @@ Private Function Digits(s As String) As Boolean
 End Function
 
 ' "" if the picture is there, otherwise the reason. The picture gets its real name only when it is complete.
-Private Function OnePage(page As Object, files As Object, dir As String, title As String, kind As String, wide As Long, byDpi As Boolean, glass As Boolean, mayReplace As Boolean) As String
-	Dim target As String, part As String, filter As Object, w As Double, h As Double, pw As Long, ph As Long, args(2) As New com.sun.star.beans.PropertyValue, fd(3) As New com.sun.star.beans.PropertyValue, got As Variant
+Private Function OnePage(doc As Object, page As Object, files As Object, dir As String, title As String, kind As String, wide As Long, byDpi As Boolean, glass As Boolean, mayReplace As Boolean) As String
+	Dim target As String, part As String, aside As String, filter As Object, w As Double, h As Double, pw As Long, ph As Long, args(2) As New com.sun.star.beans.PropertyValue, fd(3) As New com.sun.star.beans.PropertyValue, got As Variant
 	On Error GoTo Failed
 	target = dir & Encoded(title)
+	If Not StillThere(doc, page) Then OnePage = "the page was deleted, or the document closed, before it was saved" : Exit Function
 	If files.exists(target) And Not mayReplace Then OnePage = "a file with this name is there already: " & title : Exit Function
 	If files.isFolder(target) Then OnePage = "a folder has this name: " & title : Exit Function
 	w = page.Width : h = page.Height ' in 1/100 mm
 	If byDpi Then pw = CLng(w / 2540 * wide) Else pw = wide
 	If pw < 1 Then pw = 1
 	ph = CLng(pw * h / w) : If ph < 1 Then ph = 1
-	If kind <> "svg" And (pw > MAX_SIDE Or ph > MAX_SIDE) Then OnePage = "the picture would be too large (" & pw & " x " & ph & " pixels, at most " & MAX_SIDE & " are possible)" : Exit Function
+	If kind <> "svg" Then OnePage = TooLarge(pw, ph, kind = "png" And glass) : If OnePage <> "" Then Exit Function
 	part = dir & Encoded(TempName(files, dir))
 	filter = CreateUnoService("com.sun.star.drawing.GraphicExportFilter")
 	filter.setSourceDocument(page)
@@ -142,7 +144,7 @@ Private Function OnePage(page As Object, files As Object, dir As String, title A
 		fd(3).Name = "Compression" : fd(3).Value = CLng(6)
 		args(2).Name = "FilterData" : args(2).Value = fd()
 	End If
-	If Not filter.filter(args()) Then OnePage = "LibreOffice could not write the picture" : GoTo Clean
+	If Not filter.filter(args()) Then OnePage = "LibreOffice could not write the picture. Is the disk full, or is writing not allowed in this folder?" : GoTo Clean
 	If Not files.exists(part) Then OnePage = "LibreOffice wrote no picture" : Exit Function
 	If files.getSize(part) = 0 Then OnePage = "LibreOffice wrote an empty picture (is the disk full?)" : GoTo Clean
 	If kind <> "svg" Then
@@ -150,14 +152,31 @@ Private Function OnePage(page As Object, files As Object, dir As String, title A
 		If got(0) <> pw Or got(1) <> ph Then OnePage = "the picture came out in the wrong size (" & got(0) & " x " & got(1) & " instead of " & pw & " x " & ph & ")" : GoTo Clean
 	End If
 	If files.exists(target) And Not mayReplace Then OnePage = "a file with this name has appeared meanwhile: " & title : GoTo Clean
-	files.move(part, target) ' takes the place of the old file in one step: it is never deleted first
+	If files.exists(target) Then ' LibreOffice's move deletes a file that is in the way first, so the old one steps aside until the new one is in place
+		aside = dir & Encoded(TempName(files, dir))
+		files.move(target, aside)
+		files.move(part, target)
+		If files.exists(target) Then files.kill(aside)
+	Else
+		files.move(part, target)
+	End If
 	OnePage = ""
 	Exit Function
 Failed:
-	OnePage = "it failed: " & FirstLine(Error$)
+	OnePage = "it failed: " & Reason(Error$)
 	Resume Clean
 Clean:
 	On Error Resume Next
+	If aside <> "" Then
+		If files.exists(aside) And Not files.exists(target) Then files.move(aside, target)
+		If files.exists(aside) Then
+			OnePage = OnePage & ". Your old file is now called " & Mid(ConvertFromURL(aside), Len(ConvertFromURL(dir)) + 1)
+			If Not files.exists(target) Then ' the new picture stays as well
+				If files.exists(part) Then OnePage = OnePage & ", the new picture " & Mid(ConvertFromURL(part), Len(ConvertFromURL(dir)) + 1)
+				Exit Function
+			End If
+		End If
+	End If
 	If part <> "" Then If files.exists(part) Then files.kill(part)
 End Function
 
@@ -178,14 +197,23 @@ End Function
 
 ' A name every system accepts: no / \ : * ? " < > | or control characters, no dot or blank at the ends, not CON or NUL, at most 100 characters.
 Function SafeName(s As String) As String
-	Dim i As Long, c As String, out As String, up As String
+	Dim i As Long, c As String, out As String, up As String, n As Long, k As Long
 	For i = 1 To Len(s)
 		c = Mid(s, i, 1)
 		If Asc(c) >= 0 And Asc(c) < 32 Then c = " "
 		If InStr("/\:*?""<>|", c) > 0 Then c = "-"
 		out = out & c
 	Next i
-	out = Trim(Left(out, 100))
+	n = 0
+	For i = 1 To Len(out) ' most disks allow 255 bytes; an ending and " (2)" must still fit
+		k = Asc(Mid(out, i, 1)) : If k < 0 Then k = k + 65536
+		n = n + IIf(k < 128, 1, IIf(k < 2048, 2, IIf(k >= 55296 And k <= 57343, 2, 3)))
+		If i > 100 Or n > 190 Then
+			If k >= 56320 And k <= 57343 Then i = i - 1 ' never half an emoji
+			out = Left(out, i - 1) : Exit For
+		End If
+	Next i
+	out = Trim(out)
 	Do While Len(out) > 0 And (Right(out, 1) = "." Or Right(out, 1) = " ") : out = Left(out, Len(out) - 1) : Loop
 	Do While Len(out) > 0 And (Left(out, 1) = "." Or Left(out, 1) = " ") : out = Mid(out, 2) : Loop
 	up = UCase(out) : If InStr(up, ".") > 0 Then up = Left(up, InStr(up, ".") - 1)
@@ -216,8 +244,74 @@ Private Function IsHidden(page As Object) As Boolean
 	If page.PropertySetInfo.hasPropertyByName("Visible") Then IsHidden = Not page.Visible
 End Function
 
-Private Function FirstLine(s As String) As String
-	Dim at As Long
-	FirstLine = Trim(s) : at = InStr(FirstLine, Chr(10))
-	If at > 0 Then FirstLine = Trim(Left(FirstLine, at - 1))
+' What LibreOffice says about an error, without its frame: the message, or else the kind of error.
+Private Function Reason(s As String) As String
+	Dim lines As Variant, i As Long, kind As String
+	lines = Split(s, Chr(10)) : Reason = ""
+	For i = 0 To UBound(lines)
+		If Left(lines(i), 8) = "Message:" Then Reason = Trim(Mid(lines(i), 9))
+		If Left(lines(i), 5) = "Type:" Then kind = Trim(Mid(lines(i), 6))
+	Next i
+	If Reason = "" And kind <> "" Then Reason = Mid(kind, InStrRev_(kind, ".") + 1)
+	If Reason = "" Then Reason = Trim(lines(0))
+	If Right(Reason, 1) = "." Then Reason = Left(Reason, Len(Reason) - 1)
+End Function
+
+Private Function InStrRev_(s As String, c As String) As Long
+	Dim i As Long
+	InStrRev_ = 0
+	For i = 1 To Len(s)
+		If Mid(s, i, 1) = c Then InStrRev_ = i
+	Next i
+End Function
+
+Private Function StillThere(doc As Object, page As Object) As Boolean
+	On Error Resume Next
+	StillThere = False
+	StillThere = EqualUnoObjects(doc.DrawPages.getByIndex(page.Number - 1), page)
+End Function
+
+' "" or why a picture of this size is not possible. LibreOffice shrinks transparent ones above 2^24 pixels without a word.
+Function TooLarge(w As Long, h As Long, glass As Boolean) As String
+	TooLarge = ""
+	If w > MAX_SIDE Or h > MAX_SIDE Then TooLarge = "the picture would be too large: " & w & " x " & h & " pixels, at most " & MAX_SIDE & " are possible" : Exit Function
+	If glass And CDbl(w) * h > 16777216 Then TooLarge = "too large for a transparent background: " & w & " x " & h & " pixels are more than 16.7 million. Choose a smaller size, or white"
+End Function
+
+Private Function Marks(s As String) As Boolean
+	Dim i As Long, k As Long
+	Marks = False
+	For i = 1 To Len(s)
+		k = Asc(Mid(s, i, 1)) : If k < 0 Then k = k + 65536
+		If (k >= 768 And k <= 879) Or k = 12441 Or k = 12442 Then Marks = True : Exit Function
+	Next i
+End Function
+
+' Numbers of the pages asked for that carry something on a hidden layer, as "2, 5". LibreOffice puts it into the picture although the screen doesn't show it.
+Function OnHiddenLayers(doc As Object, pages As String, hidden As Boolean) As String
+	Dim names As String, m As Object, i As Long, plan As Variant, out As String
+	OnHiddenLayers = "" : names = Chr(10) : m = doc.LayerManager
+	For i = 0 To m.Count - 1
+		If Not m.getByIndex(i).IsVisible Then names = names & m.getByIndex(i).Name & Chr(10)
+	Next i
+	If names = Chr(10) Then Exit Function
+	plan = MakePlan(doc, "x", "png", pages, "number", hidden)
+	For i = 0 To UBound(plan)
+		If plan(i)(0) = "save" Then
+			If AnyOn(plan(i)(3), names) Then out = out & IIf(out = "", "", ", ") & plan(i)(1)
+		End If
+	Next i
+	OnHiddenLayers = out
+End Function
+
+Private Function AnyOn(shapes As Object, names As String) As Boolean
+	Dim i As Long, s As Object
+	AnyOn = False
+	For i = 0 To shapes.Count - 1
+		s = shapes.getByIndex(i)
+		If InStr(names, Chr(10) & s.LayerName & Chr(10)) > 0 Then AnyOn = True : Exit Function
+		If s.supportsService("com.sun.star.drawing.GroupShape") Then
+			If AnyOn(s, names) Then AnyOn = True : Exit Function
+		End If
+	Next i
 End Function
