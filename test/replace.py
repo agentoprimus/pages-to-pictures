@@ -5,12 +5,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); bad = 0; base = 
 import lo
 from plant import plant
 N = 'x 1 (old 7).png'; fixed = plant(sys.argv[1], base + '/fixed.oxt', 'CLng(Rnd() * 1000000000)', '7')   # known names for the files that step aside
-CASES = [(f'rename fails at {w}', sys.argv[1], 'x 1.png', f'-e trace=rename,renameat,renameat2 -e inject=rename,renameat,renameat2:error=EACCES:when={w}') for w in ('1', '2', '1+', '2+', '2..3')]
-CASES += [('the old file cannot be deleted', fixed, N, '-e trace=unlink,unlinkat -e inject=unlink,unlinkat:error=EACCES')]
-CASES += [(f'killed right after rename {w}', fixed, 'x 1.png', f'-e trace=rename,renameat,renameat2 -e inject=rename,renameat,renameat2:signal=KILL:when={w}') for w in ('1', '2')]
+ALL = ['x 1.png', N, '~pages-to-pictures-7.tmp']   # on x86 strace looks only at the first name of a rename
+CASES = [(f'rename fails at {w}', fixed, ALL, f'-e trace=rename,renameat,renameat2 -e inject=rename,renameat,renameat2:error=EACCES:when={w}') for w in ('1', '2', '1+', '2+', '2..3')]
+CASES += [('the old file cannot be deleted', fixed, [N], '-e trace=unlink,unlinkat -e inject=unlink,unlinkat:error=EACCES')]
+CASES += [(f'killed right after rename {w}', fixed, ALL, f'-e trace=rename,renameat,renameat2 -e inject=rename,renameat,renameat2:signal=KILL:when={w}') for w in ('1', '2')]
 for k, (what, oxt, watch, how) in enumerate(CASES):
     T = f'{base}/t{k}'; os.mkdir(T); w = f'{base}/bin{k}'; os.mkdir(w)
-    open(w + '/soffice', 'w').write(f'#!/bin/sh\nexec strace -f -o {base}/trace{k} -P "{T}/{watch}" {how} soffice "$@"\n'); os.chmod(w + '/soffice', 0o755)
+    open(w + '/soffice', 'w').write(f'#!/bin/sh\nexec strace -f -o {base}/trace{k} {" ".join(f'-P "{T}/{f}"' for f in watch)} {how} soffice "$@"\n'); os.chmod(w + '/soffice', 0o755)
     open(w + '/unopkg', 'w').write('#!/bin/sh\nexec unopkg "$@"\n'); os.chmod(w + '/unopkg', 0o755)
     lo.SO = w + '/soffice'; o = lo.Office(oxt, port=2918, keep=base)
     try:
