@@ -52,10 +52,16 @@ def raw(): return any('basic' in w.lower() for w in wins())
 def begin(T, *keys):
     typ_folder(T); key('alt+m', *keys); key('alt+s'); return until(lambda: len(os.listdir(T)) >= 3, 10)
 def typ_folder(T): key('alt+f'); key('ctrl+a'); typ(T)
+from plant import plant
+o0 = o.dir
+def end(): o.p.kill(); sh('sh', '-c', "ps -eo pid,args | grep '[s]office.bin.*" + o.dir + "' | awk '{print $1}' | xargs -r kill -9"); o.close()
 try:
     d = o.open('impress', 40); ok('the window opens from the File menu', start(d)); shot('1-window'); T = fresh()
     ok('an export runs', begin(T)); extra = d.DrawPages.insertNewByIndex(0); n = len(os.listdir(T)); ok('report comes after a slide was put in', until(RESULT, 40), wins()); shot('2-inserted')
     f = sorted(os.listdir(T)); ok(f'slide put in after {n} pictures: 40 pictures, each the right slide', n < 40 and len(f) == 40 and right(T, f) == [], (n, len(f), right(T, f)[:3])); key('Escape'); d.DrawPages.remove(extra)
+    def cmd(c, *a): o.sm.createInstanceWithContext('com.sun.star.frame.DispatchHelper', o.ctx).executeDispatch(d.CurrentController.Frame, '.uno:' + c, '', 0, a)
+    start(d); T = fresh(); begin(T); d.CurrentController.setCurrentPage(d.DrawPages.getByIndex(35)); cmd('MovePageFirst'); d.CurrentController.setCurrentPage(d.DrawPages.getByIndex(30)); cmd('DeletePage'); time.sleep(.3); cmd('Undo'); n = len(os.listdir(T)); until(RESULT, 40); f = sorted(os.listdir(T))
+    first = d.DrawPages.getByIndex(0).Name; ok(f'moved to the front, deleted and undone after {n} pictures: 40 right ones', first == 'P36' and n < 30 and len(f) == 40 and right(T, f) == [], (first, n, len(f), right(T, f)[:3])); key('Escape'); cmd('MovePageLast')
     start(d); T = fresh(); begin(T); [d.DrawPages.remove(d.DrawPages.getByIndex(d.DrawPages.Count - 1)) for i in range(10)]; n = len(os.listdir(T))
     ok('report comes after ten slides were deleted', until(RESULT, 40) and not raw(), wins()); shot('3-deleted'); f = sorted(os.listdir(T)); ok(f'ten slides deleted after {n} pictures: 30 right ones', n < 30 and len(f) == 30 and right(T, f) == [], (n, len(f))); key('Escape')
     start(d); T = fresh(); begin(T); key('Escape'); ok('Escape stops', until(RESULT, 10)); n = len(os.listdir(T)); ok(f'stopped after {n}', 3 <= n < 30); shot('4-stopped'); key('Escape')
@@ -66,6 +72,11 @@ try:
     d = o.open('draw', 3); m = d.LayerManager; y = m.insertNewByIndex(m.Count); y.Name = 'Secret'; y.IsVisible = False; p = d.DrawPages.getByIndex(1); r = d.createInstance('com.sun.star.drawing.RectangleShape'); p.add(r); r.Size = Size(3000, 3000); m.attachShapeToLayer(r, y)
     ok('hidden layer: found on page 2', o.call('OnHiddenLayers', d, '', False) == '2' and o.call('OnHiddenLayers', d, '1,3', False) == ''); start(d); T = fresh(); typ_folder(T); key('alt+s', d=1.5); shot('6-layer')
     ok('hidden layer: asks, nothing written yet', os.listdir(T) == [] and RESULT(), wins()); key('Return', d=1); ok('hidden layer: No is preset and writes nothing', os.listdir(T) == [] and has('as pictures'), (os.listdir(T), wins())); shot('8-back'); key('alt+p', 'alt+t'); sh('xdotool', 'key', 'alt+z'); key('ctrl+a'); typ('5000'); time.sleep(.5); shot('7-large'); key('Escape')
+    for x in (d,): x.setModified(False); x.close(True)
+    # an error nobody thought of, on page 4 of 8
+    end(); o = Gui(plant(sys.argv[1], o0 + '.planted.oxt', 'Progress i + 1, n + 1', 'Progress i + 1, n + 1 : If i = 3 Then note = plan(999)(0)')); d = o.open('draw', 8); start(d); T = fresh(); typ_folder(T); key('alt+s'); time.sleep(4); shot('9-error')
+    ok('unexpected error: a sentence, no raw error, no window left open', RESULT() and len(os.listdir(T)) == 4 and not raw() and not has('Saving'), (wins(), os.listdir(T))); key('Return', d=1); shot('10-after'); ok('then the report', RESULT() and len(os.listdir(T)) == 4, (wins(), os.listdir(T))); key('Escape', d=1)
+    ok('the menu entry works again', start(d)); key('Escape')
 finally:
-    o.p.kill(); sh('sh', '-c', "ps -eo pid,args | grep '[s]office.bin.*" + o.dir + "' | awk '{print $1}' | xargs -r kill -9"); o.close(); [x.kill() for x in reversed(xs)]
+    end(); os.path.exists(o0 + '.planted.oxt') and os.remove(o0 + '.planted.oxt'); [x.kill() for x in reversed(xs)]
 print(f'{len(bad)} wrong'); sys.exit(1 if bad else 0)

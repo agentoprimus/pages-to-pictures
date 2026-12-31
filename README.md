@@ -24,6 +24,7 @@ Download the `.oxt` file from the [releases](https://github.com/agentoprimus/pag
 - A transparent PNG can have at most 16.7 million pixels, for example 5400 x 3000. Above that, choose a white background.
 - Objects on hidden layers do appear in the pictures. The extension asks you before it saves such a page.
 - A page background from the master page fills a transparent PNG up to the edge; with a white background LibreOffice may keep the page margin white.
+- Should LibreOffice or the computer die in the very moment a picture is replaced, the old picture is next to it as `name (old 123456).png`. A `~pages-to-pictures-….tmp` file is an unfinished new one and can be deleted.
 - Writer and Calc are not supported.
 
 ## Tests

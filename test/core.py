@@ -75,6 +75,20 @@ try:
     if not WIN:
         t = fresh(); t2 = fresh(); open(t2 + '/other', 'w').write('mine'); os.symlink(t2 + '/other', t + '/x 1.png'); r = export(d, t, pages='1', replace='x 1.png'); ok('replacing a link leaves the file behind it alone', open(t2 + '/other').read() == 'mine' and len(saved(r)) == 1 and os.path.getsize(t + '/x 1.png') > 500, (r, os.listdir(t), os.listdir(t2)))
     d.close(True)
+    # file name with an accent stored apart: the number stays single
+    d = o.new('draw', 1); t = fresh(); r = export(d, t, stem='Pra\u0308sentation'); ok('accent stored apart in the file name', saved(r) == ['Pra\u0308sentation 1.png'], r); d.close(True)
+    # hidden layers: on the page, in a group, on the master page; not if the thing itself is invisible or the master is switched off
+    def box(d, page, layer=None):
+        s = d.createInstance('com.sun.star.drawing.RectangleShape'); page.add(s); s.Size = Size(3000, 3000); layer and d.LayerManager.attachShapeToLayer(s, layer); return s
+    for prog in ('draw', 'impress'):
+        d = o.new(prog, 40); P = d.DrawPages; m = d.LayerManager; y = m.insertNewByIndex(m.Count); y.Name = 'Secret'; y.IsVisible = True; H = lambda pages='', hidden=False: o.call('OnHiddenLayers', d, pages, hidden)
+        box(d, P.getByIndex(1), y); ok(f'{prog} layer visible: no warning', H() == '', H()); y.IsVisible = False
+        ok(f'{prog} on the page', H() == '2' and H('1,3-') == '', H()); [box(d, P.getByIndex(i), y) for i in (4, 5, 6)]; ok(f'{prog} neighbours become a range', H() == '2, 5 to 7' and H('5,7') == '5, 7', (H(), H('5,7')))
+        c = d.createInstance('com.sun.star.drawing.GroupShape'); P.getByIndex(8).add(c); a = d.createInstance('com.sun.star.drawing.RectangleShape'); b = d.createInstance('com.sun.star.drawing.RectangleShape'); c.add(a); c.add(b); m.attachShapeToLayer(b, y); m.attachShapeToLayer(c, m.getByIndex(0)); b.LayerName = 'Secret'
+        ok(f'{prog} inside a group', H('9') == '9', (H('9'), c.LayerName, b.LayerName)); s = box(d, P.getByIndex(10), y); s.Visible = False; ok(f'{prog} invisible itself: no warning', H('11') == '', H('11'))
+        [box(d, P.getByIndex(i), y) for i in range(1, 40, 2)]; ok(f'{prog} many pages: the list stays short', len(H()) < 80 and H().endswith('and others'), H())
+        if prog == 'impress': P.getByIndex(2).IsBackgroundObjectsVisible = False
+        box(d, P.getByIndex(0).MasterPage, y); ok(f'{prog} on the master page', H('1') == '1' and H('3') == ('' if prog == 'impress' else '3'), (H('1'), H('3'))); d.close(True)
     # hidden slides
     d = o.new('impress', 3); d.DrawPages.getByIndex(1).Visible = False
     r = export(d, fresh()); ok('hidden slide is left out and said', r[1] == ('left', '2', 'hidden slide') and len(saved(r)) == 2, r)

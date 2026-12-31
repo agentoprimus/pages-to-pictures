@@ -1,12 +1,13 @@
 ' Pages to Pictures: the window.
 Option Explicit
 
-Private box As Object, bar As Object, stopNow As Boolean, doc As Object
+Private box As Object, bar As Object, stopNow As Boolean, running As Boolean, doc As Object
 ' what was chosen last, until LibreOffice is closed. Global, because LibreOffice forgets Private ones after every run.
 Global ptpKind As Long, ptpSize As String, ptpUnit As Long, ptpGlass As Long, ptpNaming As Long, ptpHidden As Long, ptpChosen As Boolean
 
 Sub Main()
-	Dim result As String, folder As String, word As String
+	Dim result As String, folder As String, word As String, problem As String
+	running = False
 	If Not IsNull(box) Then Exit Sub ' the window is open already
 	doc = StarDesktop.CurrentComponent
 	If IsNull(doc) Then Exit Sub
@@ -35,13 +36,16 @@ Sub Main()
 	doc = Nothing
 	Exit Sub
 Failed:
-	MsgBox "Something went wrong, sorry: " & Error$ & IIf(result = "", "", Chr(10) & Chr(10) & "What was done:" & Chr(10) & Left(Replace(result, Chr(9), "  "), 1500)), 16, "Pages to Pictures"
+	problem = Error$
 	Resume Clean
 Clean:
 	On Error Resume Next
 	If Not IsNull(bar) Then bar.dispose()
 	If Not IsNull(box) Then box.dispose()
 	bar = Nothing : box = Nothing : doc = Nothing
+	If running Then result = SoFar() Else result = ""
+	MsgBox "Something went wrong, sorry: " & problem & IIf(result = "", "", Chr(10) & Chr(10) & "The next window shows what was done until then."), 16, "Pages to Pictures"
+	If result <> "" Then ShowResult(result, folder, word)
 End Sub
 
 Private Sub Prepare()
@@ -137,7 +141,7 @@ End Sub
 
 ' "" = back to the window without a message
 Private Function Run(folder As String) As String
-	Dim kind As String, pages As String, naming As String, stem As String, there As String, there2 As String, list As Variant, n As Long, q As String, i As Long, size As Long, problem As Variant
+	Dim kind As String, pages As String, naming As String, stem As String, there As String, there2 As String, word As String, list As Variant, n As Long, q As String, i As Long, size As Long, problem As Variant
 	kind = KindGiven() : pages = PagesGiven() : stem = StemGiven()
 	If box.getControl("Some").State Then
 		If pages = "" Then Run = "error" & Chr(9) & "Which pages? Write them like this: 1-3, 5, 8-" : Exit Function
@@ -157,9 +161,11 @@ Private Function Run(folder As String) As String
 	End If
 	there2 = OnHiddenLayers(doc, pages, box.getControl("Hidden").State = 1)
 	If there2 <> "" Then
-		If MsgBox("Something on a hidden layer will be visible in the pictures of page " & there2 & "." & Chr(10) & Chr(10) & "Save anyway?", 4 + 48 + 256, "Pages to Pictures") <> 6 Then Exit Function
+		word = IIf(doc.supportsService("com.sun.star.presentation.PresentationDocument"), "slide", "page")
+		If MsgBox("There is something on a hidden layer. You don't see it on the screen, but the pictures will show it." & Chr(10) & Chr(10) & "This concerns " & word & " " & there2 & "." & Chr(10) & Chr(10) & "Save anyway?", 4 + 48 + 256, "Pages to Pictures") <> 6 Then Exit Function
 	End If
 	stopNow = False
+	running = True
 	bar = CreateUnoDialog(DialogLibraries.PagesToPictures.Working) : bar.setVisible(True)
 	Run = ExportPages(doc, folder, stem, kind, pages, size, box.getControl("Unit").SelectedItemPos = 1, box.getControl("Glass").State, naming, box.getControl("Hidden").State = 1, there)
 	bar.setVisible(False) : bar.dispose() : bar = Nothing
@@ -195,6 +201,7 @@ Private Sub ShowResult(result As String, folder As String, word As String)
 			End If
 		End If
 		If f(0) = "saved" Then saved = saved + 1 : names = names & Chr(10) & f(2)
+		If f(0) = "saved" And UBound(f) > 2 Then names = names & " (" & f(3) & ")"
 		If f(0) = "left" Then
 			n = n + 1 : till = f(1) : why = f(2)
 			If from = "" Then from = f(1)

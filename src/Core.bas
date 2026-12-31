@@ -2,15 +2,16 @@
 Option Explicit
 
 Private Const MAX_SIDE = 16000
+Private remark As String, done As String
 
 ' doc: an Impress or Draw document. format: png, jpg, svg. range: "" for all pages, or "1-3, 5, 8-".
 ' size: pixels across, or dots per inch if byDpi. naming: "number" or "name". replace: files that may be overwritten, one name per line.
-' Gives back lines, each with fields between tabs: "saved" number file | "left" number reason | "error" text
+' Gives back lines, each with fields between tabs: "saved" number file (remark) | "left" number reason | "error" text
 Function ExportPages(doc As Object, folder As String, stem As String, kind As String, pages As String, wide As Long, byDpi As Boolean, glass As Boolean, naming As String, hidden As Boolean, allowed As String) As String
 	Dim out As String, plan As Variant, i As Long, n As Long, note As String, files As Object, dir As String
 	plan = MakePlan(doc, stem, kind, pages, naming, hidden)
 	If plan(0)(0) = "error" Then ExportPages = Join(plan(0), Chr(9)) : Exit Function
-	dir = WithSlash(folder)
+	done = "" : dir = WithSlash(folder)
 	files = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
 	If Not IsFolder(files, dir) Then ExportPages = "error" & Chr(9) & "This folder does not exist: " & ConvertFromURL(dir) : Exit Function
 	n = UBound(plan)
@@ -23,10 +24,16 @@ Function ExportPages(doc As Object, folder As String, stem As String, kind As St
 			note = OnePage(doc, plan(i)(3), files, dir, plan(i)(2), kind, wide, byDpi, glass, InStr(Chr(10) & allowed & Chr(10), Chr(10) & plan(i)(2) & Chr(10)) > 0)
 		End If
 		If Len(out) > 0 Then out = out & Chr(10)
-		If note = "" Then out = out & "saved" & Chr(9) & plan(i)(1) & Chr(9) & plan(i)(2) Else out = out & "left" & Chr(9) & plan(i)(1) & Chr(9) & note
+		If note = "" Then out = out & "saved" & Chr(9) & plan(i)(1) & Chr(9) & plan(i)(2) & IIf(remark = "", "", Chr(9) & remark) Else out = out & "left" & Chr(9) & plan(i)(1) & Chr(9) & note
+		done = out
 		Progress i + 1, n + 1
 	Next i
 	ExportPages = out
+End Function
+
+' The report as far as it got, for the case that something unexpected ends the export.
+Function SoFar() As String
+	SoFar = done
 End Function
 
 ' Names of the files this export would write and that are there already, one per line.
@@ -62,8 +69,8 @@ Function MakePlan(doc As Object, stem As String, kind As String, pages As String
 		Else
 			root = ""
 			If naming = "name" Then root = SafeName(page.Name)
-			If root = "" Then root = SafeName(stem) & " " & Right(String(places, "0") & k, places)
 			If Marks(root) Then root = root & " " & Right(String(places, "0") & k, places) ' a Mac takes "e + accent" and "é" for one name
+			If root = "" Then root = SafeName(stem) & " " & Right(String(places, "0") & k, places)
 			title = root : tries = 1
 			Do While InStr(used, Chr(10) & LCase(title) & Chr(10)) > 0 ' two pages with one name; disks of Windows and Mac don't tell A from a
 				tries = tries + 1 : title = root & " (" & tries & ")"
@@ -117,7 +124,8 @@ End Function
 
 ' "" if the picture is there, otherwise the reason. The picture gets its real name only when it is complete.
 Private Function OnePage(doc As Object, page As Object, files As Object, dir As String, title As String, kind As String, wide As Long, byDpi As Boolean, glass As Boolean, mayReplace As Boolean) As String
-	Dim target As String, part As String, aside As String, filter As Object, w As Double, h As Double, pw As Long, ph As Long, args(2) As New com.sun.star.beans.PropertyValue, fd(3) As New com.sun.star.beans.PropertyValue, got As Variant
+	Dim target As String, part As String, aside As Boolean, old As String, gone As Boolean, back As Boolean, inWay As Boolean, filter As Object, w As Double, h As Double, pw As Long, ph As Long, args(2) As New com.sun.star.beans.PropertyValue, fd(3) As New com.sun.star.beans.PropertyValue, got As Variant
+	remark = ""
 	On Error GoTo Failed
 	target = dir & Encoded(title)
 	If Not StillThere(doc, page) Then OnePage = "the page was deleted, or the document closed, before it was saved" : Exit Function
@@ -153,10 +161,13 @@ Private Function OnePage(doc As Object, page As Object, files As Object, dir As 
 	End If
 	If files.exists(target) And Not mayReplace Then OnePage = "a file with this name has appeared meanwhile: " & title : GoTo Clean
 	If files.exists(target) Then ' LibreOffice's move deletes a file that is in the way first, so the old one steps aside until the new one is in place
-		aside = dir & Encoded(TempName(files, dir))
-		files.move(target, aside)
+		old = OldName(files, dir, title)
+		files.move(target, dir & Encoded(old))
+		aside = True
 		files.move(part, target)
-		If files.exists(target) Then files.kill(aside)
+		aside = False
+		gone = IsGone(files, dir & Encoded(old))
+		If Not gone Then remark = "the old file could not be deleted and is now called " & old
 	Else
 		files.move(part, target)
 	End If
@@ -167,14 +178,16 @@ Failed:
 	Resume Clean
 Clean:
 	On Error Resume Next
-	If aside <> "" Then
-		If files.exists(aside) And Not files.exists(target) Then files.move(aside, target)
-		If files.exists(aside) Then
-			OnePage = OnePage & ". Your old file is now called " & Mid(ConvertFromURL(aside), Len(ConvertFromURL(dir)) + 1)
-			If Not files.exists(target) Then ' the new picture stays as well
-				If files.exists(part) Then OnePage = OnePage & ", the new picture " & Mid(ConvertFromURL(part), Len(ConvertFromURL(dir)) + 1)
-				Exit Function
-			End If
+	If aside Then
+		back = False : inWay = True
+		inWay = files.exists(target)
+		If Not inWay Then
+			files.move(dir & Encoded(old), target)
+			back = files.exists(target)
+		End If
+		If Not back Then ' the old file is not back in its place: keep everything and say where it is
+			OnePage = OnePage & ". Your old file is now called " & old & ", the new picture " & Mid(ConvertFromURL(part), Len(ConvertFromURL(dir)) + 1)
+			Exit Function
 		End If
 	End If
 	If part <> "" Then If files.exists(part) Then files.kill(part)
@@ -185,6 +198,22 @@ Private Function PictureSize(url As String) As Variant
 	p(0).Name = "URL" : p(0).Value = url
 	d = CreateUnoService("com.sun.star.graphic.GraphicProvider").queryGraphicDescriptor(p())
 	PictureSize = Array(d.SizePixel.Width, d.SizePixel.Height)
+End Function
+
+' A name that explains itself, should LibreOffice be killed between two steps: "x 1 (old 123).png"
+Private Function OldName(files As Object, dir As String, title As String) As String
+	Dim at As Long, n As String
+	at = InStrRev_(title, ".")
+	Do
+		n = Left(title, at - 1) & " (old " & CLng(Rnd() * 1000000000) & ")" & Mid(title, at)
+	Loop While files.exists(dir & Encoded(n))
+	OldName = n
+End Function
+
+Private Function IsGone(files As Object, url As String) As Boolean
+	On Error Resume Next
+	files.kill(url)
+	IsGone = Not files.exists(url)
 End Function
 
 Private Function TempName(files As Object, dir As String) As String
@@ -283,25 +312,45 @@ Private Function Marks(s As String) As Boolean
 	Marks = False
 	For i = 1 To Len(s)
 		k = Asc(Mid(s, i, 1)) : If k < 0 Then k = k + 65536
-		If (k >= 768 And k <= 879) Or k = 12441 Or k = 12442 Then Marks = True : Exit Function
+		If (k >= 768 And k <= 879) Or (k >= 4449 And k <= 4607) Or k = 12441 Or k = 12442 Then Marks = True : Exit Function
 	Next i
 End Function
 
-' Numbers of the pages asked for that carry something on a hidden layer, as "2, 5". LibreOffice puts it into the picture although the screen doesn't show it.
+' Numbers of the pages asked for that carry something on a hidden layer, as "2, 5 to 9". LibreOffice puts it into the picture although the screen doesn't show it.
 Function OnHiddenLayers(doc As Object, pages As String, hidden As Boolean) As String
-	Dim names As String, m As Object, i As Long, plan As Variant, out As String
+	Dim names As String, m As Object, i As Long, plan As Variant, out As String, k As Long, from As Long, till As Long, parts As Long, hit As Boolean
 	OnHiddenLayers = "" : names = Chr(10) : m = doc.LayerManager
 	For i = 0 To m.Count - 1
 		If Not m.getByIndex(i).IsVisible Then names = names & m.getByIndex(i).Name & Chr(10)
 	Next i
 	If names = Chr(10) Then Exit Function
 	plan = MakePlan(doc, "x", "png", pages, "number", hidden)
-	For i = 0 To UBound(plan)
-		If plan(i)(0) = "save" Then
-			If AnyOn(plan(i)(3), names) Then out = out & IIf(out = "", "", ", ") & plan(i)(1)
+	For i = 0 To UBound(plan) + 1
+		hit = False : k = 0
+		If i <= UBound(plan) Then
+			If plan(i)(0) = "save" Then k = plan(i)(1) : hit = PageOn(plan(i)(3), names)
+		End If
+		If from > 0 And (Not hit Or k <> till + 1) Then
+			parts = parts + 1
+			If parts <= 12 Then out = out & IIf(out = "", "", ", ") & IIf(from = till, from, from & " to " & till)
+			from = 0
+		End If
+		If hit Then
+			If from = 0 Then from = k
+			till = k
 		End If
 	Next i
+	If parts > 12 Then out = out & " and others"
 	OnHiddenLayers = out
+End Function
+
+Private Function PageOn(page As Object, names As String) As Boolean
+	Dim master As Boolean
+	PageOn = AnyOn(page, names)
+	If PageOn Then Exit Function
+	master = True
+	If page.PropertySetInfo.hasPropertyByName("IsBackgroundObjectsVisible") Then master = page.IsBackgroundObjectsVisible
+	If master Then PageOn = AnyOn(page.MasterPage, names)
 End Function
 
 Private Function AnyOn(shapes As Object, names As String) As Boolean
@@ -309,7 +358,9 @@ Private Function AnyOn(shapes As Object, names As String) As Boolean
 	AnyOn = False
 	For i = 0 To shapes.Count - 1
 		s = shapes.getByIndex(i)
-		If InStr(names, Chr(10) & s.LayerName & Chr(10)) > 0 Then AnyOn = True : Exit Function
+		If InStr(names, Chr(10) & s.LayerName & Chr(10)) > 0 Then
+			If s.Visible Then AnyOn = True : Exit Function
+		End If
 		If s.supportsService("com.sun.star.drawing.GroupShape") Then
 			If AnyOn(s, names) Then AnyOn = True : Exit Function
 		End If
