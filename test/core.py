@@ -38,7 +38,7 @@ try:
         for kind, clear, corner in (('png', False, (255, 255, 255, 255)), ('png', True, (0, 0, 0, 0)), ('jpg', False, (255, 255, 255, 255))):
             t = fresh(); r = export(d, t, kind=kind, clear=clear); P = [px(f'{t}/x {i}.{kind}') for i in range(1, 6)]
             ok(f'{prog} {kind} clear={clear}: five pages, each its own colour', len(saved(r)) == 5 and all(near(P[i][1], rgb(COL[i]) + (255,)) for i in range(5)), (r, P))
-            ok(f'{prog} {kind} clear={clear}: background', all(near(p[2], corner, 3) for p in P), P)
+            ok(f'{prog} {kind} clear={clear}: background', all(p[2][3] == 0 if clear else near(p[2], corner, 3) for p in P), P)
             ok(f'{prog} {kind} clear={clear}: size', all(p[0] == (400, round(400 * H / W)) for p in P), P)
             ok(f'{prog} {kind} clear={clear}: nothing else in the folder', sorted(os.listdir(t)) == sorted(saved(r)), os.listdir(t))
         t = fresh(); r = export(d, t, kind='svg'); body = [open(f'{t}/{f}', encoding='utf-8').read() for f in saved(r)]

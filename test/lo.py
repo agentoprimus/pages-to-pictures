@@ -18,7 +18,8 @@ class Office:
         s.sm = s.ctx.ServiceManager; s.desk = s.sm.createInstanceWithContext('com.sun.star.frame.Desktop', s.ctx)
         s.prov = s.sm.createInstanceWithContext('com.sun.star.script.provider.MasterScriptProviderFactory', s.ctx).createScriptProvider('')
     def call(s, name, *a, module='Core'):
-        return s.prov.getScript(f'vnd.sun.star.script:PagesToPictures.{module}.{name}?language=Basic&location=application').invoke(a, (), ())[0]
+        a = tuple(uno.Any('long', x) if type(x) is int else x for x in a)   # as Basic itself passes numbers; versions before 24 make 0 of Python's short ones
+        return uno.invoke(s.prov.getScript(f'vnd.sun.star.script:PagesToPictures.{module}.{name}?language=Basic&location=application'), 'invoke', (a, (), ()))[0]
     def new(s, kind, n, names=None):
         d = s.desk.loadComponentFromURL('private:factory/s' + kind, '_blank', 0, (P('Hidden', True),)); g = d.DrawPages
         while g.Count < n: g.insertNewByIndex(g.Count)
