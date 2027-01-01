@@ -18,7 +18,7 @@ It works with everything Impress and Draw can open, so also with PowerPoint file
 
 Download the `.oxt` file from the [releases](https://github.com/agentoprimus/pages-to-pictures/releases), double-click it and restart LibreOffice.
 
-Needs LibreOffice 7.3 or later. Tested with 7.3, 7.4, 24.2, 26.2 and 26.8 on Linux; not yet on Windows and macOS.
+Needs LibreOffice 7.3 or later. Tested with 7.3, 7.4, 24.2, 26.2 and 26.8 on Linux, and with 26.8 on Windows and macOS.
 
 ## Good to know
 
